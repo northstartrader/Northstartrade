@@ -3,300 +3,305 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northstar — Dashboard</title>
+  <title>Northstar — Candlestick Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
-    body {
-      background-color: #090c15;
-      color: #e2e8f0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .card {
-      background: linear-gradient(180deg, #121626 0%, #0e1220 100%);
-      border: 1px solid #1d243b;
-      border-radius: 14px;
-    }
-    .nav-item.active {
-      background: linear-gradient(90deg, rgba(91, 70, 246, 0.18) 0%, rgba(91, 70, 246, 0) 100%);
+    .terminal-tab.active {
       color: #ffffff;
-      border-left: 3px solid #6c5ce7;
+      border-bottom: 2px solid #7c69ef;
     }
-    .glow-btn {
-      background: linear-gradient(135deg, #6c5ce7 0%, #5241d8 100%);
-      box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35);
+    .tool-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 13px;
+      transition: all 0.15s ease;
     }
-    .glow-btn:hover {
-      filter: brightness(1.1);
+    .tool-btn:hover, .tool-btn.active {
+      color: #ffffff;
+      background-color: rgba(124, 105, 239, 0.18);
     }
   </style>
 </head>
-<body class="min-h-screen flex">
+<body class="min-h-screen flex bg-[#090c15] text-slate-200">
 
-  <!-- Sidebar -->
-  <aside class="w-64 bg-[#0d101d] border-r border-[#1b2136] flex flex-col justify-between p-5 hidden md:flex">
+  <!-- Left Navigation Sidebar -->
+  <aside class="ns-sidebar w-60 flex-col justify-between p-5 hidden lg:flex shrink-0">
     <div>
-      <!-- Northstar Logo -->
-      <div class="flex items-center gap-3 px-2 mb-10">
-        <div class="w-9 h-9 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 flex items-center justify-center text-[#7c69ef] font-bold text-lg">
+      <div class="flex items-center gap-3 px-2 mb-8">
+        <div class="w-9 h-9 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-[#7c69ef] flex items-center justify-center font-bold text-lg">
           <i class="fa-solid fa-compass"></i>
         </div>
         <span class="text-xl font-bold tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
       </div>
 
-      <!-- Navigation -->
-      <nav class="space-y-1.5 text-sm font-medium text-slate-400">
-        <a href="#" class="nav-item active flex items-center gap-3.5 px-4 py-3 rounded-r-lg transition">
-          <i class="fa-solid fa-house w-4 text-[#7c69ef]"></i>
+      <nav class="space-y-1.5 text-sm font-medium">
+        <a href="dashboard.html" class="nav-item active">
+          <i class="fa-solid fa-chart-candlestick w-4 text-[#7c69ef]"></i>
           <span>Dashboard</span>
         </a>
-        <a href="#portfolio-section" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-lg hover:text-white hover:bg-white/5 transition">
+        <a href="portfolio.html" class="nav-item">
           <i class="fa-solid fa-wallet w-4"></i>
           <span>Portfolio</span>
         </a>
-        <a href="#watchlist-section" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-lg hover:text-white hover:bg-white/5 transition">
+        <a href="market.html" class="nav-item">
           <i class="fa-solid fa-chart-simple w-4"></i>
           <span>Market</span>
         </a>
-        <a href="#actions-section" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-lg hover:text-white hover:bg-white/5 transition">
-          <i class="fa-solid fa-arrow-right-arrow-left w-4"></i>
-          <span>Trade</span>
+        <a href="deposit.html" class="nav-item">
+          <i class="fa-solid fa-arrow-down w-4"></i>
+          <span>Deposit</span>
         </a>
-        <a href="#history-section" class="nav-item flex items-center gap-3.5 px-4 py-3 rounded-lg hover:text-white hover:bg-white/5 transition">
-          <i class="fa-solid fa-clock-rotate-left w-4"></i>
-          <span>History</span>
+        <a href="withdraw.html" class="nav-item">
+          <i class="fa-solid fa-arrow-up w-4"></i>
+          <span>Withdraw</span>
         </a>
-        <button id="logout-btn" class="w-full nav-item flex items-center gap-3.5 px-4 py-3 rounded-lg hover:text-rose-400 hover:bg-white/5 transition text-left">
+        <a href="settings.html" class="nav-item">
+          <i class="fa-solid fa-gear w-4"></i>
+          <span>Settings</span>
+        </a>
+        <button type="button" id="logout-btn" class="nav-item w-full text-left hover:!text-rose-400">
           <i class="fa-solid fa-right-from-bracket w-4"></i>
           <span>Sign Out</span>
         </button>
       </nav>
     </div>
 
-    <!-- Upgrade Card -->
-    <div class="card p-4 text-center relative overflow-hidden">
-      <div class="w-10 h-10 mx-auto mb-3 rounded-full bg-[#5b46f6]/20 border border-[#5b46f6]/40 flex items-center justify-center text-[#8b78ff]">
-        <i class="fa-regular fa-gem"></i>
+    <div class="card p-4 space-y-2">
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span>Cash Balance</span>
+        <span class="text-emerald-400 font-medium">Active</span>
       </div>
-      <h4 class="text-sm font-semibold text-white mb-1">Upgrade to Pro</h4>
-      <p class="text-xs text-slate-400 mb-4 leading-relaxed">Zero maker fees and institutional market depth.</p>
-      <button onclick="alert('Northstar Pro trial activated!')" class="glow-btn w-full py-2 rounded-lg text-xs font-semibold text-white transition">
-        Upgrade
-      </button>
+      <p id="cash-balance" class="text-lg font-bold text-white">$0.00</p>
+      <p class="text-[11px] text-slate-400">Net Worth: <span id="total-balance" class="text-slate-200 font-medium">$0.00</span></p>
     </div>
   </aside>
 
-  <!-- Main Content -->
-  <main class="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6">
+  <!-- Main Terminal Column -->
+  <main class="flex-1 flex flex-col min-w-0">
 
-    <!-- Header -->
-    <header class="flex items-center justify-between">
-      <div>
-        <h1 id="user-greeting" class="text-xl font-semibold text-white">Hello, Trader</h1>
-        <p class="text-xs text-slate-400 mt-0.5">Here's your Northstar portfolio overview</p>
-      </div>
-      <div class="flex items-center gap-4">
-        <span id="account-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          Live Account
-        </span>
-        <button onclick="openActionModal('Deposit')" class="md:hidden px-3 py-1.5 rounded-lg bg-[#5b46f6] text-xs font-semibold text-white">
-          + Deposit
-        </button>
-        <div id="user-initials" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#5b46f6] to-[#9b8aff] flex items-center justify-center text-white font-semibold text-sm">
-          NS
+    <!-- Top Terminal Bar (Matches Ticker Header in Reference) -->
+    <header class="h-12 px-3 sm:px-4 bg-[#0b0e18] border-b border-[#1b2238] flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="market.html" class="w-8 h-8 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5" title="All Markets">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </a>
+
+        <select id="candle-symbol-select" class="bg-[#121726] border border-[#242e4a] text-white text-xs sm:text-sm font-bold px-2.5 py-1 rounded-md focus:border-[#7c69ef] focus:outline-none">
+          <!-- Populated by app.js -->
+        </select>
+
+        <span id="candle-session-label" class="text-[11px] text-slate-400 hidden sm:inline">AUG 11, 2026</span>
+
+        <div class="hidden sm:flex items-center gap-1 text-slate-400">
+          <button type="button" id="prev-candle-btn" class="w-6 h-6 rounded hover:bg-white/5 hover:text-white flex items-center justify-center text-xs" title="Step Back">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" id="next-candle-btn" class="w-6 h-6 rounded hover:bg-white/5 hover:text-white flex items-center justify-center text-xs" title="Step Forward">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="user-greeting" class="text-xs text-slate-400 hidden md:inline">Hello, Trader</span>
+        <button type="button" id="toggle-live-feed" class="px-2.5 py-1 rounded bg-[#141a2b] border border-[#25304d] text-[11px] font-medium text-emerald-400 hover:bg-[#1a2238]" title="Toggle Live Tick">
+          <i class="fa-solid fa-circle text-[7px] mr-1"></i>Live
+        </button>
+        <button type="button" id="refresh-candles-btn" class="w-7 h-7 rounded bg-[#141a2b] border border-[#25304d] text-slate-300 hover:text-white flex items-center justify-center text-xs" title="Regenerate Session">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <a href="settings.html" id="user-initials" class="w-7 h-7 rounded-full bg-[#6c5ce7] text-white text-xs font-bold flex items-center justify-center">
+          NS
+        </a>
       </div>
     </header>
 
-    <!-- Top Hero Balance + Sparkline Card -->
-    <section id="portfolio-section" class="card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div>
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Portfolio Value</p>
-        <div class="flex items-baseline gap-3 mt-2">
-          <h2 id="total-balance" class="text-3xl font-bold text-white tracking-tight">$0.00</h2>
-          <span class="text-xs font-medium text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
-            +4.82% (24h)
-          </span>
-        </div>
-        <p class="text-xs text-slate-400 mt-2">Available Cash: <span id="cash-balance" class="text-white font-medium">$0.00</span></p>
-      </div>
-      <div class="w-full md:w-3/5 h-24">
-        <canvas id="heroSparkline"></canvas>
-      </div>
-    </section>
+    <!-- Mobile Quick Page Links -->
+    <div class="flex lg:hidden items-center gap-1.5 px-3 py-2 bg-[#0b0e18] border-b border-[#1b2238] overflow-x-auto text-xs shrink-0">
+      <a href="dashboard.html" class="px-2.5 py-1 rounded bg-[#5b46f6] text-white font-medium shrink-0">Chart</a>
+      <a href="portfolio.html" class="px-2.5 py-1 rounded bg-[#121626] text-slate-300 shrink-0">Portfolio</a>
+      <a href="market.html" class="px-2.5 py-1 rounded bg-[#121626] text-slate-300 shrink-0">Market</a>
+      <a href="deposit.html" class="px-2.5 py-1 rounded bg-[#121626] text-slate-300 shrink-0">Deposit</a>
+      <a href="withdraw.html" class="px-2.5 py-1 rounded bg-[#121626] text-slate-300 shrink-0">Withdraw</a>
+      <a href="settings.html" class="px-2.5 py-1 rounded bg-[#121626] text-slate-300 shrink-0">Settings</a>
+    </div>
 
-    <!-- Middle Grid: Portfolio Chart + Watchlist -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Sub-Navigation Tabs (Overview | Chart | Trades | Risk | Notes) -->
+    <div class="px-3 sm:px-4 bg-[#0b0e18] border-b border-[#1b2238] flex items-center gap-5 text-xs sm:text-sm font-medium text-slate-400 shrink-0">
+      <button type="button" class="terminal-tab py-2.5 hover:text-white" data-tab="overview">Overview</button>
+      <button type="button" class="terminal-tab active py-2.5" data-tab="chart">Chart</button>
+      <button type="button" class="terminal-tab py-2.5 hover:text-white" data-tab="trades">Trades</button>
+      <button type="button" class="terminal-tab py-2.5 hover:text-white" data-tab="risk">Risk</button>
+      <button type="button" class="terminal-tab py-2.5 hover:text-white" data-tab="notes">Notes</button>
+    </div>
 
-      <!-- Portfolio Value Chart (2 cols) -->
-      <div class="card p-6 lg:col-span-2 flex flex-col justify-between">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h3 class="text-sm font-semibold text-white">Portfolio Value</h3>
-          <div class="flex items-center gap-1.5 bg-[#0a0d18] p-1 rounded-lg border border-[#1b2238] text-xs">
-            <button class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-range="1D">1D</button>
-            <button class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-range="1W">1W</button>
-            <button class="tf-btn active px-2.5 py-1 rounded-md bg-[#5b46f6] text-white font-medium" data-range="1M">1M</button>
-            <button class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-range="1Y">1Y</button>
-            <button class="tf-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white" data-range="ALL">ALL</button>
-          </div>
-        </div>
-        <div class="h-64 w-full">
-          <canvas id="mainPortfolioChart"></canvas>
-        </div>
-      </div>
+    <!-- TAB 1: CANDLESTICK CHART VIEW (Default Active) -->
+    <div id="tab-panel-chart" class="flex-1 flex flex-col bg-[#080a12] min-h-[540px]">
 
-      <!-- Watchlist (1 col) -->
-      <div id="watchlist-section" class="card p-6 flex flex-col">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-semibold text-white">Markets & Watchlist</h3>
-          <span class="text-[11px] text-slate-400">Click to trade</span>
+      <!-- Chart Toolbar (1m | Indicators | Reset View) -->
+      <div class="px-2 sm:px-3 py-2 border-b border-[#151b2e] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <select id="timeframe-select" class="bg-[#111626] border border-[#1e2742] text-slate-200 px-2.5 py-1 rounded text-xs focus:outline-none focus:border-[#7c69ef]">
+            <option value="1m" selected>1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="1H">1H</option>
+            <option value="1D">1D</option>
+          </select>
+
+          <button type="button" id="toggle-ma-btn" class="px-2.5 py-1 rounded bg-[#111626] border border-[#1e2742] text-slate-300 hover:text-white transition">
+            <i class="fa-solid fa-wave-square mr-1 text-[#7c69ef]"></i>Indicators
+          </button>
+
+          <button type="button" id="reset-zoom-btn" class="px-2.5 py-1 rounded bg-[#111626] border border-[#1e2742] text-slate-300 hover:text-white transition">
+            Reset View
+          </button>
         </div>
 
-        <!-- Category Filter Tabs -->
-        <div class="flex items-center gap-1 bg-[#0a0d18] p-1 rounded-lg border border-[#1b2238] text-xs mb-4">
-          <button class="cat-btn flex-1 py-1 rounded-md bg-[#5b46f6] text-white font-medium" data-category="All">All</button>
-          <button class="cat-btn flex-1 py-1 rounded-md text-slate-400 hover:text-white" data-category="Crypto">Crypto</button>
-          <button class="cat-btn flex-1 py-1 rounded-md text-slate-400 hover:text-white" data-category="Stocks">Stocks</button>
-          <button class="cat-btn flex-1 py-1 rounded-md text-slate-400 hover:text-white" data-category="Shares">Shares</button>
-        </div>
-
-        <div id="watchlist-items" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-          <!-- Populated dynamically by app.js -->
+        <!-- Inline Quick Trade Strip -->
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400">Cash: <strong id="chart-cash-inline" class="text-white">$0.00</strong></span>
+          <button type="button" onclick="openActionModal('Buy', currentCandleSymbol)" class="px-3 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 font-semibold text-xs">
+            Buy
+          </button>
+          <button type="button" onclick="openActionModal('Sell', currentCandleSymbol)" class="px-3 py-1 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 hover:bg-rose-500/30 font-semibold text-xs">
+            Sell
+          </button>
         </div>
       </div>
 
-    </section>
+      <!-- Left Drawing Toolbar + Candlestick Canvas -->
+      <div class="flex-1 flex min-h-[480px] relative">
 
-    <!-- Bottom Row: Quick Actions -->
-    <section id="actions-section" class="card p-6">
-      <h3 class="text-sm font-semibold text-white mb-4">Quick Actions</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <button onclick="openActionModal('Buy')" class="flex items-center gap-3.5 p-4 rounded-xl bg-[#0b0e19] border border-[#1d243b] hover:border-[#5b46f6] transition text-left">
-          <div class="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
-            <i class="fa-solid fa-plus"></i>
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-white">Buy</p>
-            <p class="text-xs text-slate-400">Crypto, stocks & shares</p>
-          </div>
-        </button>
+        <!-- Left Vertical Drawing Tools -->
+        <div class="w-11 bg-[#0a0d17] border-r border-[#151b2e] flex flex-col items-center py-2 gap-1 shrink-0 select-none">
+          <button type="button" class="tool-btn active" data-tool="crosshair" title="Crosshair"><i class="fa-solid fa-plus"></i></button>
+          <button type="button" class="tool-btn" data-tool="trendline" title="Trend Line"><i class="fa-solid fa-slash"></i></button>
+          <button type="button" class="tool-btn" data-tool="fib" title="Pitchfork / Retracement"><i class="fa-solid fa-code-fork"></i></button>
+          <button type="button" class="tool-btn" data-tool="brush" title="Brush"><i class="fa-solid fa-paintbrush"></i></button>
+          <button type="button" class="tool-btn" data-tool="text" title="Text Note"><i class="fa-solid fa-font"></i></button>
+          <button type="button" class="tool-btn" data-tool="measure" title="Measure"><i class="fa-solid fa-ruler"></i></button>
+          <button type="button" class="tool-btn" data-tool="zoom" title="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+          <button type="button" id="clear-drawings-btn" class="tool-btn mt-auto text-slate-500 hover:!text-rose-400" title="Clear Drawings"><i class="fa-regular fa-trash-can"></i></button>
+        </div>
 
-        <button onclick="openActionModal('Sell')" class="flex items-center gap-3.5 p-4 rounded-xl bg-[#0b0e19] border border-[#1d243b] hover:border-[#5b46f6] transition text-left">
-          <div class="w-10 h-10 rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center">
-            <i class="fa-solid fa-minus"></i>
+        <!-- Candlestick Canvas Container -->
+        <div class="flex-1 relative min-w-0">
+          <!-- Top-Left OHLC Status Readout -->
+          <div id="ohlc-readout" class="absolute top-2.5 left-3 z-10 pointer-events-none text-[11px] sm:text-xs font-medium bg-[#080a12]/80 px-2 py-1 rounded">
+            <span class="inline-flex items-center gap-1.5 text-sky-400">
+              <i class="fa-solid fa-moon text-[10px]"></i>
+              <span id="ohlc-text">At close: 770.98 -0.60 (0.08%)</span>
+            </span>
           </div>
-          <div>
-            <p class="text-sm font-semibold text-white">Sell</p>
-            <p class="text-xs text-slate-400">Convert holdings to cash</p>
-          </div>
-        </button>
 
-        <button onclick="openActionModal('Deposit')" class="flex items-center gap-3.5 p-4 rounded-xl bg-[#0b0e19] border border-[#1d243b] hover:border-[#5b46f6] transition text-left">
-          <div class="w-10 h-10 rounded-full bg-sky-500/15 text-sky-400 flex items-center justify-center">
-            <i class="fa-solid fa-arrow-down"></i>
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-white">Deposit</p>
-            <p class="text-xs text-slate-400">USDT, Bank, Card & more</p>
-          </div>
-        </button>
-
-        <button onclick="openActionModal('Withdraw')" class="flex items-center gap-3.5 p-4 rounded-xl bg-[#0b0e19] border border-[#1d243b] hover:border-[#5b46f6] transition text-left">
-          <div class="w-10 h-10 rounded-full bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
-            <i class="fa-solid fa-arrow-up"></i>
-          </div>
-          <div>
-            <p class="text-sm font-semibold text-white">Withdraw</p>
-            <p class="text-xs text-slate-400">Transfer funds out</p>
-          </div>
-        </button>
+          <canvas id="candlestickCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
 
       </div>
-    </section>
+    </div>
 
-    <!-- Transaction & Trade History -->
-    <section id="history-section" class="card p-6">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-sm font-semibold text-white">Recent Activity</h3>
-        <button onclick="logoutAndSwitch()" class="md:hidden text-xs text-rose-400 hover:underline">Sign Out</button>
+    <!-- TAB 2: OVERVIEW -->
+    <div id="tab-panel-overview" class="hidden p-6 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <p class="text-xs text-slate-400">Total Portfolio Value</p>
+          <p id="ov-total" class="text-2xl font-bold text-white mt-2">$0.00</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-xs text-slate-400">Available Cash</p>
+          <p id="ov-cash" class="text-2xl font-bold text-white mt-2">$0.00</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-xs text-slate-400">Active Asset</p>
+          <p id="ov-asset" class="text-2xl font-bold text-[#8b78ff] mt-2">SPY</p>
+        </div>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="text-slate-400 border-b border-[#1d243b]">
-            <tr>
-              <th class="pb-3 font-medium">Type</th>
-              <th class="pb-3 font-medium">Asset</th>
-              <th class="pb-3 font-medium">Amount (USD)</th>
-              <th class="pb-3 font-medium">Date</th>
-              <th class="pb-3 font-medium text-right">Status</th>
-            </tr>
-          </thead>
-          <tbody id="history-table-body" class="divide-y divide-[#1d243b]/60 text-slate-200">
-            <!-- Populated dynamically by app.js -->
-          </tbody>
-        </table>
+
+      <div class="card p-6">
+        <h3 class="text-sm font-semibold text-white mb-4">Quick Market Watchlist</h3>
+        <div id="ov-watchlist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
-    </section>
+    </div>
+
+    <!-- TAB 3: TRADES & HISTORY -->
+    <div id="tab-panel-trades" class="hidden p-6">
+      <div class="card p-6">
+        <h3 class="text-sm font-semibold text-white mb-4">Recent Trades & Transactions</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-[#1d243b]">
+              <tr>
+                <th class="pb-3 font-medium">Type</th>
+                <th class="pb-3 font-medium">Asset</th>
+                <th class="pb-3 font-medium">Amount (USD)</th>
+                <th class="pb-3 font-medium">Date</th>
+                <th class="pb-3 font-medium text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-[#1d243b]/60 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: RISK -->
+    <div id="tab-panel-risk" class="hidden p-6">
+      <div class="card p-6 space-y-3 max-w-2xl">
+        <h3 class="text-sm font-semibold text-white">Capital & Position Risk</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Trading cryptocurrencies, stocks, and ETF shares carries market volatility risk. Always verify position size and stop levels before entering a trade on Northstar.
+        </p>
+        <div class="pt-2 flex gap-3">
+          <a href="deposit.html" class="glow-btn px-4 py-2 rounded-lg text-xs font-semibold text-white">Deposit Funds</a>
+          <a href="withdraw.html" class="px-4 py-2 rounded-lg bg-[#121626] border border-[#26304d] text-xs font-semibold text-white">Withdraw Funds</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: NOTES -->
+    <div id="tab-panel-notes" class="hidden p-6">
+      <div class="card p-6 space-y-3 max-w-2xl">
+        <h3 class="text-sm font-semibold text-white">Chart Notes</h3>
+        <textarea id="trader-notes-input" rows="5" placeholder="Write your setup, support/resistance levels, or trade notes..." class="w-full p-3 rounded-lg bg-[#090c15] border border-[#1d243b] text-xs text-white focus:border-[#5b46f6] focus:outline-none"></textarea>
+        <button type="button" id="save-notes-btn" class="glow-btn px-4 py-2 rounded-lg text-xs font-semibold text-white">Save Notes</button>
+        <span id="notes-saved-badge" class="text-xs text-emerald-400 ml-3 hidden">Saved!</span>
+      </div>
+    </div>
 
   </main>
 
-  <!-- Action Modal (Buy / Sell / Deposit / Withdraw) -->
+  <!-- Buy / Sell Modal -->
   <div id="action-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="card w-full max-w-md p-6 space-y-5">
       <div class="flex items-center justify-between">
-        <h3 id="modal-title" class="text-lg font-semibold text-white">Action</h3>
-        <button onclick="closeActionModal()" class="text-slate-400 hover:text-white">
+        <h3 id="modal-title" class="text-lg font-semibold text-white">Trade Asset</h3>
+        <button type="button" onclick="closeActionModal()" class="text-slate-400 hover:text-white">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <form id="action-form" class="space-y-4">
-        <!-- Asset Selector (Shown for Buy / Sell) -->
         <div id="asset-select-wrapper">
           <label class="block text-xs text-slate-400 mb-1.5">Select Asset</label>
-          <select id="modal-asset" class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none">
-            <!-- Populated by app.js -->
-          </select>
+          <select id="modal-asset" class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none"></select>
         </div>
 
-        <!-- Payment Method Selector (Shown for Deposit / Withdraw) -->
-        <div id="payment-method-wrapper" class="hidden space-y-4">
-          <div>
-            <label id="method-label" class="block text-xs text-slate-400 mb-1.5">Payment Method</label>
-            <select id="modal-payment-method" class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none">
-              <option value="USDT (TRC20)">Crypto — USDT (TRC20 / Tron)</option>
-              <option value="Bank Transfer">Bank Transfer (Local / Wire)</option>
-              <option value="Debit / Credit Card">Debit / Credit Card (Visa / Mastercard)</option>
-              <option value="Bitcoin (BTC)">Crypto — Bitcoin (BTC)</option>
-              <option value="Mobile Money">Mobile Money / Instant Wallet</option>
-            </select>
-          </div>
-
-          <!-- Dynamic Method Instructions / Destination Input -->
-          <div id="payment-details-box" class="p-3 rounded-lg bg-[#090c15] border border-[#1d243b] text-xs text-slate-300 space-y-2">
-            <!-- Populated dynamically when payment method changes -->
-          </div>
-        </div>
-
-        <!-- Amount Input -->
         <div>
           <label class="block text-xs text-slate-400 mb-1.5">Amount (USD)</label>
-          <input
-            type="number"
-            id="modal-amount"
-            min="1"
-            step="any"
-            required
-            placeholder="500.00"
-            class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none"
-          />
+          <input type="number" id="modal-amount" min="1" step="any" required placeholder="500.00" class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none" />
         </div>
 
         <p id="modal-error" class="text-xs text-rose-400 hidden"></p>
 
-        <button type="submit" id="modal-submit-btn" class="glow-btn w-full py-2.5 rounded-lg text-sm font-semibold text-white">
+        <button type="submit" class="glow-btn w-full py-2.5 rounded-lg text-sm font-semibold text-white">
           Confirm
         </button>
       </form>
