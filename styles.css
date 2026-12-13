@@ -1,0 +1,134 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #070911;
+  --bg-sidebar: #0b0e19;
+  --bg-card-top: #111524;
+  --bg-card-bottom: #0c101c;
+  --bg-input: #080b14;
+  --border-subtle: #1c233a;
+  --accent-primary: #5b46f6;
+  --accent-bright: #7c69ef;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-primary) !important;
+  color: #e2e8f0 !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0;
+}
+
+.ns-sidebar {
+  background-color: var(--bg-sidebar) !important;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.card {
+  background: linear-gradient(180deg, var(--bg-card-top) 0%, var(--bg-card-bottom) 100%) !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+input,
+select,
+textarea {
+  background-color: var(--bg-input) !important;
+  color: #f1f5f9 !important;
+  border-color: #232c47 !important;
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b !important;
+}
+
+option,
+optgroup {
+  background-color: #0b0e19;
+  color: #f1f5f9;
+}
+
+table,
+thead,
+tbody,
+tr,
+th,
+td {
+  border-color: var(--border-subtle);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: #94a3b8;
+  transition: all 0.18s ease;
+}
+
+.nav-item:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(91, 70, 246, 0.22) 0%, rgba(91, 70, 246, 0) 100%);
+  color: #ffffff;
+  border-left: 3px solid #6c5ce7;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.glow-btn {
+  background: linear-gradient(135deg, #6c5ce7 0%, #5241d8 100%);
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.35);
+  transition: filter 0.18s ease, transform 0.12s ease;
+}
+
+.glow-btn:hover {
+  filter: brightness(1.1);
+}
+
+.glow-btn:active {
+  transform: scale(0.99);
+}
+
+.floating-group {
+  position: relative;
+}
+
+.floating-label {
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--bg-primary);
+  padding: 0 6px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070911;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2640;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2e3a61;
+}
