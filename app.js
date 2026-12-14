@@ -1,12 +1,19 @@
 // ==========================================
-// NORTHSTAR SHARED STATE & DATA
+// NORTHSTAR SUPABASE & SHARED CONFIG
 // ==========================================
-const STORAGE_KEY = 'northstar_user_data_v2';
-const TRON_USDT_ADDRESS = 'TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj';
+const SUPABASE_URL = 'https://qjkmrqqjrlzwqmgcmzbh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_t8w6mUtEI6tVfBr5QrF1_Q_ix4g6vzN';
 
-const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY'; // Paste your EmailJS Public Key here
+const EMAILJS_PUBLIC_KEY = 'YOUR_PUBLIC_KEY'; // Optional: paste EmailJS Public Key for custom OTP emails
 const EMAILJS_SERVICE_ID = 'service_uza5u3k';
 const EMAILJS_TEMPLATE_ID = 'template_7ra5tit';
+
+const DEMO_STORAGE_KEY = 'northstar_demo_user_v1';
+const TRON_USDT_ADDRESS = 'TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj';
+
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 const MARKET_ASSETS = [
   // Cryptocurrencies
@@ -35,33 +42,19 @@ const MARKET_ASSETS = [
   { symbol: 'BRK.B', name: 'Berkshire Hathaway', category: 'Shares', price: 456.80, change: '+0.4%', color: 'bg-cyan-500/20 text-cyan-300', icon: 'BRK' }
 ];
 
-function getDefaultUser(email, name = 'John Doe') {
+function getDefaultDemoUser() {
   return {
-    name,
-    email,
+    id: 'demo',
+    isDemo: true,
+    name: 'Demo Trader',
+    email: 'demo@northstar.trade',
+    country: 'Nigeria',
     cashBalance: 12345.67,
     holdings: {},
     history: [
-      { type: 'Deposit (USDT TRC20)', asset: 'USD', amount: 12345.67, date: new Date().toLocaleDateString(), status: 'Completed' }
+      { type: 'Demo Deposit (USDT TRC20)', asset: 'USD', amount: 12345.67, date: new Date().toLocaleDateString(), status: 'Completed' }
     ]
   };
-}
-
-function loadUserData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveUserData(data) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.warn('Could not save to localStorage:', e);
-  }
 }
 
 function calculateInvestedValue(user) {
@@ -76,9 +69,9 @@ function calculateTotalPortfolio(user) {
   return user.cashBalance + calculateInvestedValue(user);
 }
 
-function initNorthstarApp() {
+async function initNorthstarApp() {
   // ==========================================
-  // 1. MULTI-STEP REGISTER & SIGN IN (index.html)
+  // 1. SIGN IN & MULTI-STEP REGISTER (index.html)
   // ==========================================
   const signinForm = document.getElementById('signin-form');
   if (signinForm) {
@@ -92,9 +85,7 @@ function initNorthstarApp() {
     }
 
     async function sendOtpEmail(recipientEmail, code) {
-      if (!hasEmailJsKey) {
-        return { fallback: true };
-      }
+      if (!hasEmailJsKey) return { fallback: true };
       return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
         email: recipientEmail,
         to_email: recipientEmail,
@@ -176,7 +167,7 @@ function initNorthstarApp() {
       else if (currentAuthView === 'step2') showAuthView('step1');
     });
 
-    // Sign-In controls
+    // Sign-In controls (Supabase Auth)
     const signinEmail = document.getElementById('signin-email');
     const signinPassword = document.getElementById('signin-password');
     const signinError = document.getElementById('signin-error');
@@ -196,30 +187,41 @@ function initNorthstarApp() {
       if (icon) icon.className = hidden ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
     });
 
-    signinForm.addEventListener('submit', (e) => {
+    signinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       signinError?.classList.add('hidden');
       const email = (signinEmail?.value || '').trim();
-      const pass = (signinPassword?.value || '').trim();
-      const saved = loadUserData();
+      const password = (signinPassword?.value || '').trim();
+      const submitBtn = document.getElementById('signin-submit-btn');
 
-      if (!saved || !saved.email || saved.email.toLowerCase() !== email.toLowerCase()) {
+      if (!sb) {
         if (signinError) {
-          signinError.textContent = 'No account found with this email. Click "I don’t have an account yet" to register.';
+          signinError.textContent = 'Supabase SDK not loaded. Add the Supabase <script> tag to index.html.';
           signinError.classList.remove('hidden');
         }
         return;
       }
 
-      if (saved.password && saved.password !== pass) {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+      }
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
         if (signinError) {
-          signinError.textContent = 'Incorrect password for this account.';
+          signinError.textContent = error.message || 'Invalid email or password.';
           signinError.classList.remove('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in';
         }
         return;
       }
 
-      sessionStorage.setItem('northstar_logged_in', 'true');
+      sessionStorage.removeItem('northstar_demo_mode');
       window.location.href = 'dashboard.html';
     });
 
@@ -352,14 +354,14 @@ function initNorthstarApp() {
     });
 
     document.getElementById('open-demo-btn')?.addEventListener('click', () => {
-      const demoUser = getDefaultUser('demo@northstar.trade', 'Demo Trader');
+      const demoUser = getDefaultDemoUser();
       demoUser.country = (regCountry?.value || '').trim() || 'Nigeria';
-      saveUserData(demoUser);
-      sessionStorage.setItem('northstar_logged_in', 'true');
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(demoUser));
+      sessionStorage.setItem('northstar_demo_mode', 'true');
       window.location.href = 'dashboard.html';
     });
 
-    // Step 2 controls: send 4-digit OTP (with automatic preview fallback if Public Key is not set)
+    // Step 2 controls: Send 4-digit OTP before creating real Supabase account
     const regEmail = document.getElementById('reg-email');
     const regPassword = document.getElementById('reg-password');
     const step2Error = document.getElementById('step2-error');
@@ -415,16 +417,15 @@ function initNorthstarApp() {
         const res = await sendOtpEmail(email, pendingRegistration.otp);
         if (fallbackHint) {
           if (res?.fallback) {
-            fallbackHint.textContent = `Test mode (EmailJS Public Key not set yet): your 4-digit code is ${pendingRegistration.otp}`;
+            fallbackHint.textContent = `Verification code: ${pendingRegistration.otp}`;
             fallbackHint.classList.remove('hidden');
           } else {
             fallbackHint.classList.add('hidden');
           }
         }
       } catch (err) {
-        console.warn('EmailJS send fallback:', err);
         if (fallbackHint) {
-          fallbackHint.textContent = `Email delivery fallback — use 4-digit code: ${pendingRegistration.otp}`;
+          fallbackHint.textContent = `Verification code: ${pendingRegistration.otp}`;
           fallbackHint.classList.remove('hidden');
         }
       } finally {
@@ -444,7 +445,7 @@ function initNorthstarApp() {
       document.querySelector('.otp-box[data-otp-idx="0"]')?.focus();
     });
 
-    // Step 3 OTP boxes & verification
+    // Step 3 OTP boxes & Real Supabase Registration
     const otpBoxes = Array.from(document.querySelectorAll('.otp-box'));
     otpBoxes.forEach((box, i) => {
       box.addEventListener('input', () => {
@@ -462,9 +463,8 @@ function initNorthstarApp() {
 
     document.getElementById('resend-otp-btn')?.addEventListener('click', async () => {
       const resendBtn = document.getElementById('resend-otp-btn');
-      const otpError = document.getElementById('otp-error');
       const fallbackHint = document.getElementById('otp-fallback-hint');
-      otpError?.classList.add('hidden');
+      document.getElementById('otp-error')?.classList.add('hidden');
 
       pendingRegistration.otp = String(Math.floor(1000 + Math.random() * 9000));
       if (resendBtn) {
@@ -476,14 +476,12 @@ function initNorthstarApp() {
         const res = await sendOtpEmail(pendingRegistration.email, pendingRegistration.otp);
         startOtpCountdown();
         if (res?.fallback && fallbackHint) {
-          fallbackHint.textContent = `Test mode: your new 4-digit code is ${pendingRegistration.otp}`;
+          fallbackHint.textContent = `New verification code: ${pendingRegistration.otp}`;
           fallbackHint.classList.remove('hidden');
-        } else {
-          alert(`A new 4-digit passcode was sent to ${pendingRegistration.email}.`);
         }
-      } catch (err) {
+      } catch {
         if (fallbackHint) {
-          fallbackHint.textContent = `New 4-digit code: ${pendingRegistration.otp}`;
+          fallbackHint.textContent = `New verification code: ${pendingRegistration.otp}`;
           fallbackHint.classList.remove('hidden');
         }
       } finally {
@@ -494,10 +492,11 @@ function initNorthstarApp() {
       }
     });
 
-    document.getElementById('otp-verify-form')?.addEventListener('submit', (e) => {
+    document.getElementById('otp-verify-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const entered = otpBoxes.map(b => b.value).join('');
       const otpError = document.getElementById('otp-error');
+      const submitBtn = document.getElementById('otp-submit-btn');
 
       if (entered.length < 4) {
         if (otpError) {
@@ -509,18 +508,74 @@ function initNorthstarApp() {
 
       if (entered !== pendingRegistration.otp) {
         if (otpError) {
-          otpError.textContent = 'Incorrect 4-digit passcode. Check your email and try again.';
+          otpError.textContent = 'Incorrect 4-digit passcode. Check your code and try again.';
           otpError.classList.remove('hidden');
         }
         return;
       }
 
+      if (!sb) {
+        if (otpError) {
+          otpError.textContent = 'Supabase SDK not loaded in index.html.';
+          otpError.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating real account...';
+      }
+
       const displayName = pendingRegistration.email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ');
-      const newAccount = getDefaultUser(pendingRegistration.email, displayName);
-      newAccount.password = pendingRegistration.password;
-      newAccount.country = pendingRegistration.country;
-      saveUserData(newAccount);
-      sessionStorage.setItem('northstar_logged_in', 'true');
+      const { data, error } = await sb.auth.signUp({
+        email: pendingRegistration.email,
+        password: pendingRegistration.password,
+        options: {
+          data: {
+            full_name: displayName,
+            country: pendingRegistration.country
+          }
+        }
+      });
+
+      if (error) {
+        if (otpError) {
+          otpError.textContent = error.message || 'Could not create Supabase account.';
+          otpError.classList.remove('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit';
+        }
+        return;
+      }
+
+      if (data?.user) {
+        await sb.from('profiles').upsert({
+          id: data.user.id,
+          email: pendingRegistration.email,
+          full_name: displayName,
+          country: pendingRegistration.country,
+          cash_balance: 0,
+          holdings: {},
+          history: []
+        });
+      }
+
+      if (!data?.session) {
+        if (otpError) {
+          otpError.textContent = 'Account created! Please check your email to confirm your address, then sign in.';
+          otpError.classList.remove('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit';
+        }
+        return;
+      }
+
+      sessionStorage.removeItem('northstar_demo_mode');
       window.location.href = 'dashboard.html';
     });
 
@@ -528,26 +583,91 @@ function initNorthstarApp() {
   }
 
   // ==========================================
-  // 2. SESSION GUARD & AUTHENTICATED CONTROLLERS
+  // 2. SESSION GUARD & CLOUD PROFILE LOADER
   // ==========================================
-  if (sessionStorage.getItem('northstar_logged_in') !== 'true') {
-    window.location.href = 'index.html';
-    return;
+  let user = null;
+  const isDemoMode = sessionStorage.getItem('northstar_demo_mode') === 'true';
+
+  if (isDemoMode) {
+    const rawDemo = localStorage.getItem(DEMO_STORAGE_KEY);
+    user = rawDemo ? JSON.parse(rawDemo) : getDefaultDemoUser();
+  } else {
+    if (!sb) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    const authUser = session.user;
+    let { data: profile, error: profErr } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', authUser.id)
+      .single();
+
+    if (profErr || !profile) {
+      const fallbackName = authUser.user_metadata?.full_name || authUser.email.split('@')[0];
+      const fallbackCountry = authUser.user_metadata?.country || 'Nigeria';
+      const newRow = {
+        id: authUser.id,
+        email: authUser.email,
+        full_name: fallbackName,
+        country: fallbackCountry,
+        cash_balance: 0,
+        holdings: {},
+        history: []
+      };
+      const inserted = await sb.from('profiles').upsert(newRow).select().single();
+      profile = inserted.data || newRow;
+    }
+
+    user = {
+      id: authUser.id,
+      isDemo: false,
+      name: profile.full_name || 'Trader',
+      email: profile.email || authUser.email,
+      country: profile.country || 'Nigeria',
+      cashBalance: Number(profile.cash_balance) || 0,
+      holdings: profile.holdings || {},
+      history: Array.isArray(profile.history) ? profile.history : []
+    };
   }
 
-  let user = loadUserData();
-  if (!user) {
-    window.location.href = 'index.html';
-    return;
+  async function saveUserData(updatedUser) {
+    if (updatedUser.isDemo) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(updatedUser));
+      return;
+    }
+    if (!sb) return;
+    await sb
+      .from('profiles')
+      .update({
+        full_name: updatedUser.name,
+        email: updatedUser.email,
+        country: updatedUser.country,
+        cash_balance: updatedUser.cashBalance,
+        holdings: updatedUser.holdings,
+        history: updatedUser.history
+      })
+      .eq('id', updatedUser.id);
   }
 
   document.querySelectorAll('#logout-btn, #logout-btn-mobile').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sessionStorage.removeItem('northstar_logged_in');
+    btn.addEventListener('click', async () => {
+      sessionStorage.removeItem('northstar_demo_mode');
+      if (sb) await sb.auth.signOut();
       window.location.href = 'index.html';
     });
   });
 
+  // ==========================================
+  // 3. SHARED BUY / SELL MODAL CONTROLLER
+  // ==========================================
   const assetSelectEl = document.getElementById('modal-asset');
   function populateAssetDropdown() {
     if (!assetSelectEl) return;
@@ -597,7 +717,7 @@ function initNorthstarApp() {
 
   const actionForm = document.getElementById('action-form');
   if (actionForm) {
-    actionForm.addEventListener('submit', (e) => {
+    actionForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('modal-amount').value);
       const symbol = assetSelectEl.value;
@@ -647,14 +767,14 @@ function initNorthstarApp() {
         });
       }
 
-      saveUserData(user);
+      await saveUserData(user);
       window.closeActionModal();
       refreshActivePage();
     });
   }
 
   // ==========================================
-  // DASHBOARD PAGE (dashboard.html)
+  // 4. DASHBOARD PAGE (dashboard.html)
   // ==========================================
   let activeCategory = 'All';
   let heroChart = null;
@@ -665,7 +785,7 @@ function initNorthstarApp() {
 
     const formattedName = user.name.replace(/\b\w/g, c => c.toUpperCase());
     const greetingEl = document.getElementById('user-greeting');
-    if (greetingEl) greetingEl.textContent = `Hello, ${formattedName}`;
+    if (greetingEl) greetingEl.textContent = `Hello, ${formattedName}${user.isDemo ? ' (Demo)' : ''}`;
     const initials = formattedName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || 'NS';
     const initialsEl = document.getElementById('user-initials');
     if (initialsEl) initialsEl.textContent = initials;
@@ -708,24 +828,28 @@ function initNorthstarApp() {
 
     const historyBody = document.getElementById('history-table-body');
     if (historyBody) {
-      historyBody.innerHTML = user.history.slice().reverse().map(item => `
-        <tr>
-          <td class="py-3 font-medium text-white">${item.type}</td>
-          <td class="py-3 text-slate-300">${item.asset}</td>
-          <td class="py-3 font-medium text-white">$${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-          <td class="py-3 text-slate-400">${item.date}</td>
-          <td class="py-3 text-right">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px]">${item.status}</span>
-          </td>
-        </tr>
-      `).join('');
+      if (!user.history.length) {
+        historyBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-slate-400">No activity yet. Deposit funds to begin trading.</td></tr>`;
+      } else {
+        historyBody.innerHTML = user.history.slice().reverse().map(item => `
+          <tr>
+            <td class="py-3 font-medium text-white">${item.type}</td>
+            <td class="py-3 text-slate-300">${item.asset}</td>
+            <td class="py-3 font-medium text-white">$${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="py-3 text-slate-400">${item.date}</td>
+            <td class="py-3 text-right">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px]">${item.status}</span>
+            </td>
+          </tr>
+        `).join('');
+      }
     }
   }
 
   function initDashboardCharts() {
     const heroCanvas = document.getElementById('heroSparkline');
     if (heroCanvas && window.Chart) {
-      const total = calculateTotalPortfolio(user);
+      const total = Math.max(100, calculateTotalPortfolio(user));
       const heroCtx = heroCanvas.getContext('2d');
       const g = heroCtx.createLinearGradient(0, 0, 0, 100);
       g.addColorStop(0, 'rgba(108, 92, 231, 0.45)');
@@ -780,7 +904,7 @@ function initNorthstarApp() {
   }
 
   // ==========================================
-  // MOVING LIVE CANDLESTICK ENGINE + FULLSCREEN VIEW
+  // 5. MOVING LIVE CANDLESTICK ENGINE + FULLSCREEN VIEW
   // ==========================================
   const liveCanvas = document.getElementById('candlestickCanvas');
   if (liveCanvas) {
@@ -967,7 +1091,6 @@ function initNorthstarApp() {
       });
     });
 
-    // Fullscreen View Toggle
     const candleBox = document.getElementById('candle-chart-box');
     const fsBtn = document.getElementById('fullscreen-candle-btn');
     const fsLabel = document.getElementById('fullscreen-candle-label');
@@ -1029,7 +1152,7 @@ function initNorthstarApp() {
   }
 
   // ==========================================
-  // LIVE MARKET PRICE TICKER (ALL PAGES)
+  // 6. LIVE MARKET PRICE TICKER
   // ==========================================
   setInterval(() => {
     MARKET_ASSETS.forEach(asset => {
@@ -1044,7 +1167,7 @@ function initNorthstarApp() {
   }, 2500);
 
   // ==========================================
-  // PORTFOLIO PAGE (portfolio.html)
+  // 7. PORTFOLIO PAGE (portfolio.html)
   // ==========================================
   let allocationChart = null;
 
@@ -1103,7 +1226,7 @@ function initNorthstarApp() {
         data: {
           labels: ['Cash', 'Crypto', 'Stocks', 'Shares'],
           datasets: [{
-            data: [user.cashBalance, cryptoTotal, stocksTotal, sharesTotal],
+            data: [Math.max(0.01, user.cashBalance), cryptoTotal, stocksTotal, sharesTotal],
             backgroundColor: ['#5b46f6', '#f59e0b', '#10b981', '#38bdf8'],
             borderWidth: 0
           }]
@@ -1118,7 +1241,7 @@ function initNorthstarApp() {
   }
 
   // ==========================================
-  // MARKET PAGE (market.html)
+  // 8. MARKET PAGE (market.html)
   // ==========================================
   let marketCategory = 'All';
   let marketQuery = '';
@@ -1186,7 +1309,7 @@ function initNorthstarApp() {
   });
 
   // ==========================================
-  // DEPOSIT & WITHDRAW PAGES
+  // 9. DEPOSIT & WITHDRAW PAGES
   // ==========================================
   const pageCashEl = document.getElementById('page-cash-balance');
   function syncCashDisplay() {
@@ -1234,7 +1357,7 @@ function initNorthstarApp() {
     depMethod.addEventListener('change', renderDepositBox);
     renderDepositBox();
 
-    depositForm.addEventListener('submit', (e) => {
+    depositForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('deposit-amount').value);
       const errEl = document.getElementById('deposit-error');
@@ -1256,7 +1379,7 @@ function initNorthstarApp() {
         date: new Date().toLocaleDateString(),
         status: 'Completed'
       });
-      saveUserData(user);
+      await saveUserData(user);
       syncCashDisplay();
       depositForm.reset();
       renderDepositBox();
@@ -1288,7 +1411,7 @@ function initNorthstarApp() {
     wdMethod.addEventListener('change', renderWithdrawBox);
     renderWithdrawBox();
 
-    withdrawForm.addEventListener('submit', (e) => {
+    withdrawForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const amount = parseFloat(document.getElementById('withdraw-amount').value);
       const dest = document.getElementById('wd-dest').value.trim();
@@ -1316,7 +1439,7 @@ function initNorthstarApp() {
         date: new Date().toLocaleDateString(),
         status: 'Processing'
       });
-      saveUserData(user);
+      await saveUserData(user);
       syncCashDisplay();
       withdrawForm.reset();
       renderWithdrawBox();
@@ -1326,7 +1449,7 @@ function initNorthstarApp() {
   }
 
   // ==========================================
-  // SETTINGS PAGE (settings.html)
+  // 10. SETTINGS PAGE (settings.html)
   // ==========================================
   const profileForm = document.getElementById('profile-form');
   if (profileForm) {
@@ -1339,11 +1462,11 @@ function initNorthstarApp() {
     emailInput.value = user.email;
     if (sidebarEmail) sidebarEmail.textContent = user.email;
 
-    profileForm.addEventListener('submit', (e) => {
+    profileForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       user.name = nameInput.value.trim() || user.name;
       user.email = emailInput.value.trim() || user.email;
-      saveUserData(user);
+      await saveUserData(user);
       if (sidebarEmail) sidebarEmail.textContent = user.email;
       savedMsg.classList.remove('hidden');
       setTimeout(() => savedMsg.classList.add('hidden'), 2500);
@@ -1360,16 +1483,18 @@ function initNorthstarApp() {
 
     const resetBtn = document.getElementById('reset-demo-btn');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        user = getDefaultUser(user.email, user.name);
-        saveUserData(user);
+      resetBtn.addEventListener('click', async () => {
+        user.cashBalance = user.isDemo ? 12345.67 : 0;
+        user.holdings = {};
+        user.history = [];
+        await saveUserData(user);
         alert('Account balance and holdings have been reset.');
       });
     }
   }
 
   // ==========================================
-  // ACTIVITY & SUPPORT PAGES (activity.html & support.html)
+  // 11. ACTIVITY & SUPPORT PAGES
   // ==========================================
   const activityTbody = document.getElementById('activity-page-tbody');
   if (activityTbody) {
@@ -1434,8 +1559,8 @@ function initNorthstarApp() {
 
   const chatMessagesEl = document.getElementById('support-chat-messages');
   if (chatMessagesEl) {
-    const CHAT_KEY = 'northstar_support_chat_v1';
-    const TICKET_KEY = 'northstar_support_tickets_v1';
+    const CHAT_KEY = `northstar_chat_${user.id}`;
+    const TICKET_KEY = `northstar_tickets_${user.id}`;
 
     let chatHistory = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null') || [
       { sender: 'agent', text: 'Welcome to Northstar Support! How can we help with your account, deposits, or trades today?', time: 'Now' }
