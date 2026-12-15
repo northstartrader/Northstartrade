@@ -3,190 +3,514 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northstar — Sign In & Register</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Northstar — Sign In & Onboarding</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script>
-    window.addEventListener('error', function (e) {
-      var b = document.getElementById('debug-banner');
-      if (b) { b.textContent = 'Error: ' + (e.message || 'app.js failed to load'); b.classList.remove('hidden'); }
-    }, true);
-  </script>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #131722;
+      --input: #171b26;
+      --border: #2a3042;
+      --primary: #635bff;
+      --primary-hover: #746dff;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --danger: #f87171;
+      --success: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #635bff, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand span.dot {
+      color: var(--primary);
+    }
+
+    .lang-pill {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: -10px;
+    }
+
+    /* Form Controls */
+    .field-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .floating-label {
+      position: absolute;
+      top: -9px;
+      left: 14px;
+      background: var(--bg);
+      padding: 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+      z-index: 2;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input, select {
+      width: 100%;
+      height: 52px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 42px 0 14px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .input-action {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 4px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .checkbox-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      padding: 0;
+    }
+
+    a.link {
+      color: #818cf8;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(99, 91, 255, 0.35);
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .center-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .risk-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .risk-box strong {
+      color: var(--text);
+    }
+
+    /* Verification OTP boxes */
+    .back-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .otp-banner {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: #fde047;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 6px 0;
+    }
+
+    .otp-digit {
+      height: 58px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 0;
+      border-radius: 12px;
+    }
+
+    .step-badge {
+      font-size: 12px;
+      color: #818cf8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-start px-5 py-3 max-w-md mx-auto bg-[#070911] text-slate-200">
-
-  <div id="debug-banner" class="hidden mb-2 px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-500 text-rose-200 text-xs font-mono"></div>
-
-  <header id="main-top-header" class="flex items-center justify-between py-1">
-    <div class="flex items-center gap-2">
-      <div class="w-7 h-7 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-[#7c69ef] flex items-center justify-center font-bold text-xs">
-        <i class="fa-solid fa-compass"></i>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">N</div>
+        <span>Northstar<span class="dot">.</span></span>
       </div>
-      <span class="font-bold text-base tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
-    </div>
-    <span class="text-xs font-medium text-slate-300">Eng</span>
-  </header>
+      <div class="lang-pill">Eng</div>
+    </header>
 
-  <header id="step-back-header" class="hidden items-center justify-between py-1">
-    <button type="button" id="step-back-btn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:text-white">
-      <i class="fa-solid fa-arrow-left text-sm"></i>
-    </button>
-    <span id="step-header-title" class="text-sm font-semibold text-white"></span>
-    <span class="w-8"></span>
-  </header>
+    <!-- ============================
+         VIEW 1: SIGN IN
+         ============================ -->
+    <section id="view-signin" class="view active">
+      <h1>Welcome back!</h1>
+      <p class="subtitle">Please sign in to continue</p>
 
-  <main class="pt-4 pb-6">
-    <!-- SIGN IN -->
-    <div id="view-signin">
-      <h1 class="text-2xl font-bold text-white tracking-tight">Welcome back!</h1>
-      <p class="text-sm text-slate-400 mt-1 mb-4">Please sign in to continue</p>
-
-      <form id="signin-form" class="space-y-3.5">
-        <div class="floating-group">
-          <label class="floating-label">Email address</label>
-          <input type="email" id="signin-email" placeholder="you@example.com" required
-            class="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#080b14] border border-[#475569] focus:border-[#6c5ce7] focus:outline-none text-sm font-medium text-white" />
-          <button type="button" id="clear-signin-email" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-            <i class="fa-regular fa-circle-xmark text-sm"></i>
-          </button>
+      <form id="login-form" style="display:flex; flex-direction:column; gap:18px;">
+        <div class="field-group">
+          <span class="floating-label">Email address</span>
+          <div class="input-wrap">
+            <input type="email" id="login-email" placeholder="you@example.com" required />
+            <button type="button" class="input-action" onclick="document.getElementById('login-email').value=''">✕</button>
+          </div>
         </div>
 
-        <div class="relative">
-          <input type="password" id="signin-password" placeholder="Password" required
-            class="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-sm text-white" />
-          <button type="button" id="toggle-signin-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
-            <i id="signin-eye-icon" class="fa-regular fa-eye-slash text-sm"></i>
-          </button>
+        <div class="field-group">
+          <span class="floating-label">Password</span>
+          <div class="input-wrap">
+            <input type="password" id="login-password" placeholder="Password" required />
+            <button type="button" class="input-action" onclick="togglePwd('login-password')">👁</button>
+          </div>
         </div>
 
-        <div class="flex items-center justify-between text-xs">
-          <label class="flex items-center gap-2 cursor-pointer text-slate-200">
-            <input type="checkbox" id="remember-me" checked class="w-3.5 h-3.5 accent-[#5b46f6]" />
+        <div class="row-between">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember-me" checked />
             <span>Remember me</span>
           </label>
-          <a href="#" onclick="alert('Password reset instructions sent.'); return false;" class="text-[#7c69ef] underline font-medium">Forgot password</a>
+          <a class="link" onclick="alert('Enter a new email under Create Account or contact support to reset your password.')">Forgot password</a>
         </div>
 
-        <p id="signin-error" class="text-xs text-rose-400 font-medium hidden"></p>
+        <p id="login-error" class="error-msg"></p>
 
-        <button type="submit" id="signin-submit-btn" class="glow-btn w-full py-3 rounded-lg font-semibold text-sm text-white">
-          Sign in
-        </button>
-
-        <div class="pt-1 text-center space-y-2.5">
-          <button type="button" id="go-register-btn" class="text-[#7c69ef] underline font-semibold text-sm">
-            I don’t have an account yet
-          </button>
-          <div>
-            <a href="support.html" class="text-[#7c69ef] underline text-xs">Having problems?</a>
-          </div>
-        </div>
-
-        <div class="bg-[#111524] border border-[#1c233a] rounded-lg p-3 text-[11px] text-slate-300 leading-relaxed">
-          <strong class="font-semibold text-white">Trading involves capital risk.</strong> Northstar Markets Ltd is regulated for digital asset and equity execution.
-        </div>
-      </form>
-    </div>
-
-    <!-- REGISTER STEP 1 -->
-    <div id="view-reg-step1" class="hidden">
-      <h1 class="text-2xl font-bold text-white tracking-tight leading-snug">Register and open a trading account</h1>
-      <div class="mt-4 space-y-3.5">
-        <div class="floating-group relative" id="country-picker-wrapper">
-          <label class="floating-label">Country of residence</label>
-          <input type="text" id="reg-country" value="Nigeria" autocomplete="off" placeholder="Search country..." required
-            class="w-full px-3.5 py-2.5 pr-16 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-sm font-medium text-white" />
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-            <button type="button" id="clear-country" class="text-slate-400"><i class="fa-regular fa-circle-xmark text-sm"></i></button>
-            <button type="button" id="toggle-country-dropdown" class="text-slate-400"><i class="fa-solid fa-chevron-down text-xs"></i></button>
-          </div>
-          <div id="country-dropdown" class="hidden absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg bg-[#0b0e19] border border-[#232c47] shadow-2xl z-50 divide-y divide-[#1c233a]/60"></div>
-        </div>
-
-        <p id="step1-error" class="text-xs text-rose-400 font-medium hidden"></p>
-
-        <div class="space-y-2.5">
-          <button type="button" id="reg-next-btn" class="glow-btn w-full py-3 rounded-lg font-semibold text-sm text-white">Next</button>
-          <button type="button" id="open-demo-btn" class="w-full py-2.5 rounded-lg border border-[#2c3759] font-semibold text-sm text-white">Open a demo account</button>
-        </div>
-
-        <div class="pt-1 text-center space-y-2">
-          <p class="text-xs text-slate-300">I already have an account</p>
-          <button type="button" id="step1-signin-btn" class="text-[#7c69ef] underline font-semibold text-sm">Sign in</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- REGISTER STEP 2 -->
-    <div id="view-reg-step2" class="hidden">
-      <h1 class="text-2xl font-bold text-white tracking-tight">Create account</h1>
-      <p class="text-sm text-slate-400 mt-1 mb-5">Register and open a trading account</p>
-
-      <form id="reg-step2-form" class="space-y-4">
-        <div class="floating-group">
-          <label class="floating-label">Email address</label>
-          <input type="email" id="reg-email" placeholder="you@example.com" required
-            class="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#080b14] border border-[#475569] focus:border-[#6c5ce7] focus:outline-none text-sm font-medium text-white" />
-          <button type="button" id="clear-reg-email" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i class="fa-regular fa-circle-xmark text-sm"></i></button>
-        </div>
-
-        <div class="floating-group">
-          <label class="floating-label">Create password</label>
-          <input type="password" id="reg-password" placeholder="At least 6 characters" required
-            class="w-full px-3.5 py-2.5 pr-10 rounded-lg bg-[#080b14] border border-emerald-500/70 focus:outline-none text-sm text-white" />
-          <button type="button" id="toggle-reg-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i id="reg-eye-icon" class="fa-regular fa-eye-slash text-sm"></i></button>
-        </div>
-
-        <p id="step2-error" class="text-xs text-rose-400 font-medium hidden"></p>
-
-        <button type="submit" id="create-account-btn" class="glow-btn w-full py-3 rounded-lg font-semibold text-sm text-white">Create my account</button>
+        <button type="submit" class="btn-primary">Sign in</button>
       </form>
 
-      <div class="mt-4 text-center space-y-2">
-        <p class="text-xs text-slate-300">I already have an account</p>
-        <button type="button" id="step2-signin-btn" class="text-[#7c69ef] underline font-semibold text-sm">Sign in</button>
+      <div class="center-links">
+        <a class="link" onclick="switchView('view-signup-step1')">I don’t have an account yet</a>
+        <a class="link" onclick="switchView('view-signup-step1')">Having problems?</a>
       </div>
-    </div>
 
-    <!-- REGISTER STEP 3 -->
-    <div id="view-reg-step3" class="hidden text-center">
-      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
-        <i class="fa-solid fa-envelope-circle-check"></i>
+      <div class="risk-box">
+        <strong>Trading involves capital risk.</strong> Northstar Markets Ltd is regulated for digital asset and equity execution.
       </div>
-      <p class="text-sm text-slate-200">Please enter the 4 digit one-time passcode sent to</p>
-      <p id="otp-target-email" class="text-sm font-semibold text-[#7c69ef] mt-1 mb-3 break-all">you@example.com</p>
-      <p id="otp-fallback-hint" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 max-w-xs mx-auto mb-3"></p>
+    </section>
 
-      <form id="otp-verify-form" class="space-y-4">
-        <div class="flex items-center justify-center gap-3">
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 text-white" data-otp-idx="0" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 text-white" data-otp-idx="1" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 text-white" data-otp-idx="2" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 text-white" data-otp-idx="3" required />
+    <!-- ============================
+         VIEW 2: SIGN UP STEP 1 (COUNTRY / DEMO)
+         ============================ -->
+    <section id="view-signup-step1" class="view">
+      <div class="back-header">
+        <button type="button" class="back-btn" onclick="switchView('view-signin')">←</button>
+        <span>Create account</span>
+      </div>
+      <span class="step-badge">Step 1 of 3 — Jurisdiction</span>
+      <h1>Select your country</h1>
+      <p class="subtitle">Choose your country of residence to configure account limits.</p>
+
+      <div class="field-group">
+        <span class="floating-label">Country / Region</span>
+        <select id="signup-country">
+          <option value="Nigeria">Nigeria</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="United States">United States</option>
+          <option value="Canada">Canada</option>
+          <option value="Ghana">Ghana</option>
+          <option value="South Africa">South Africa</option>
+          <option value="Germany">Germany</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="switchView('view-signup-step2')">Next</button>
+      <button type="button" id="demo-account-btn" class="btn-secondary">Open a demo account</button>
+
+      <div class="center-links">
+        <a class="link" onclick="switchView('view-signin')">Already have an account? Sign in</a>
+      </div>
+    </section>
+
+    <!-- ============================
+         VIEW 3: SIGN UP STEP 2 (CREDENTIALS)
+         ============================ -->
+    <section id="view-signup-step2" class="view">
+      <div class="back-header">
+        <button type="button" class="back-btn" onclick="switchView('view-signup-step1')">←</button>
+        <span>Account details</span>
+      </div>
+      <span class="step-badge">Step 2 of 3 — Login Credentials</span>
+      <h1>Set up your login</h1>
+
+      <div class="field-group">
+        <span class="floating-label">Full name</span>
+        <input type="text" id="signup-name" placeholder="Alex Mercer" />
+      </div>
+
+      <div class="field-group">
+        <span class="floating-label">Email address</span>
+        <input type="email" id="signup-email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="field-group">
+        <span class="floating-label">Create password (min 6 chars)</span>
+        <div class="input-wrap">
+          <input type="password" id="signup-password" placeholder="••••••••" required />
+          <button type="button" class="input-action" onclick="togglePwd('signup-password')">👁</button>
         </div>
-        <p id="otp-error" class="text-xs text-rose-400 font-medium hidden"></p>
-        <button type="submit" id="otp-submit-btn" class="glow-btn w-full py-3 rounded-lg font-semibold text-sm text-white">Submit</button>
-      </form>
-
-      <div class="mt-4 text-xs text-slate-400">
-        <span>Didn’t receive code? </span>
-        <button type="button" id="resend-otp-btn" class="text-[#7c69ef] underline font-medium">Resend code</button>
-        <span id="otp-timer-text" class="ml-1 text-slate-500">in 09:27</span>
       </div>
-    </div>
-  </main>
 
-  <script src="app.js?v=4"></script>
+      <p id="signup-error" class="error-msg"></p>
+
+      <button type="button" class="btn-primary" onclick="handleProceedToVerify()">Create my account</button>
+    </section>
+
+    <!-- ============================
+         VIEW 4: SIGN UP STEP 3 (4-DIGIT VERIFICATION)
+         ============================ -->
+    <section id="view-verify" class="view">
+      <div class="back-header">
+        <button type="button" class="back-btn" onclick="switchView('view-signup-step2')">←</button>
+        <span>Verify your email</span>
+      </div>
+
+      <p style="text-align:center; color:var(--muted); font-size:14px; line-height:1.5;">
+        Please enter the 4 digit one-time passcode for<br />
+        <strong id="verify-email-address" style="color:#818cf8;"></strong>
+      </p>
+
+      <div id="verification-code-display" class="otp-banner">
+        Verification code: ----
+      </div>
+
+      <div class="otp-grid">
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="otp-1" oninput="moveOtp(this, 'otp-2')" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="otp-2" oninput="moveOtp(this, 'otp-3')" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="otp-3" oninput="moveOtp(this, 'otp-4')" />
+        <input type="text" inputmode="numeric" maxlength="1" class="otp-digit" id="otp-4" />
+      </div>
+
+      <p id="verify-error" class="error-msg" style="text-align:center;"></p>
+
+      <button type="button" class="btn-primary" onclick="handleSubmitOtp()">Submit</button>
+    </section>
+  </div>
+
+  <!-- Load updated app.js -->
+  <script src="app.js?v=6"></script>
   <script>
-    window.addEventListener('load', function () {
-      if (typeof initNorthstarApp !== 'function') {
-        var b = document.getElementById('debug-banner');
-        if (b) { b.textContent = 'app.js did not load. Verify app.js is saved in the root folder alongside index.html.'; b.classList.remove('hidden'); }
+    function switchView(viewId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add("active");
+    }
+
+    function togglePwd(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function moveOtp(current, nextId) {
+      if (current.value.length === 1 && nextId) {
+        const next = document.getElementById(nextId);
+        if (next) next.focus();
       }
-    });
+    }
+
+    function handleProceedToVerify() {
+      const country = document.getElementById("signup-country")?.value || "";
+      const fullName = document.getElementById("signup-name")?.value || "";
+      const email = document.getElementById("signup-email")?.value || "";
+      const password = document.getElementById("signup-password")?.value || "";
+
+      if (!window.NorthstarApp) {
+        alert("Please refresh the page to finish loading app.js.");
+        return;
+      }
+
+      const ok = window.NorthstarApp.startVerificationStep(email, password, country, fullName);
+      if (ok) {
+        ["otp-1", "otp-2", "otp-3", "otp-4"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        switchView("view-verify");
+      }
+    }
+
+    async function handleSubmitOtp() {
+      const code = ["otp-1", "otp-2", "otp-3", "otp-4"]
+        .map((id) => document.getElementById(id)?.value || "")
+        .join("");
+
+      if (window.NorthstarApp) {
+        await window.NorthstarApp.completeRegistration(code);
+      }
+    }
   </script>
 </body>
 </html>
