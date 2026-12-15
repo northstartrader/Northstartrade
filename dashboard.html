@@ -34,14 +34,12 @@
       min-height: 100vh;
     }
 
-    /* Layout Shell */
     .layout {
       display: grid;
       grid-template-columns: 230px 1fr;
       min-height: 100vh;
     }
 
-    /* Sidebar */
     .sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -168,7 +166,6 @@
       cursor: pointer;
     }
 
-    /* Main Content */
     .main {
       padding: 20px 24px 40px;
       display: flex;
@@ -215,7 +212,6 @@
       font-weight: 700;
     }
 
-    /* Portfolio Hero Strip */
     .hero-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -254,7 +250,6 @@
       height: 86px;
     }
 
-    /* Main Grid: Chart + Watchlist */
     .workspace-grid {
       display: grid;
       grid-template-columns: 1fr 330px;
@@ -325,7 +320,7 @@
 
     .candle-stage {
       display: grid;
-      grid-template-columns: 38px 1fr 72px;
+      grid-template-columns: 38px 1fr 76px;
       gap: 8px;
       align-items: stretch;
       min-height: 290px;
@@ -360,7 +355,6 @@
       border-radius: 10px;
     }
 
-    /* Watchlist */
     .watchlist-header {
       display: flex;
       align-items: center;
@@ -456,7 +450,6 @@
       color: #fff;
     }
 
-    /* Quick Actions */
     .quick-actions {
       background: var(--card);
       border: 1px solid var(--border);
@@ -517,7 +510,6 @@
       color: var(--muted);
     }
 
-    /* Fullscreen / Detail View Modal */
     .detail-overlay {
       display: none;
       position: fixed;
@@ -639,7 +631,6 @@
 </head>
 <body>
   <div class="layout">
-    <!-- Left Navigation Sidebar -->
     <aside class="sidebar">
       <div>
         <div class="brand">
@@ -665,7 +656,6 @@
       </div>
     </aside>
 
-    <!-- Main Dashboard Workspace -->
     <main class="main">
       <div class="topbar">
         <div class="greeting">
@@ -675,6 +665,7 @@
 
         <div class="topbar-actions">
           <span class="live-dot">LIVE</span>
+          <span id="feed-status-badge" class="chip">CoinGecko + 2s Tick</span>
           <span id="mode-badge" class="chip">Connecting...</span>
           <div id="user-initials" class="avatar-pill">NS</div>
           <button class="btn-ghost" onclick="signOutAll()">Sign out</button>
@@ -683,13 +674,12 @@
 
       <div id="status-banner" class="status-banner"></div>
 
-      <!-- Portfolio Value Hero -->
       <section class="hero-card">
         <div>
           <div class="hero-label">Total Portfolio Value</div>
           <div id="total-portfolio-value" class="hero-balance">$0.00</div>
           <div class="hero-sub">
-            Cash: <strong id="cash-balance-text">$0.00</strong> · <span>+2.45% today</span>
+            Cash: <strong id="cash-balance-text">$0.00</strong> · <span id="hero-change-pill">+2.45% today</span>
           </div>
         </div>
 
@@ -707,9 +697,7 @@
         </div>
       </section>
 
-      <!-- Chart + Watchlist Grid -->
       <section class="workspace-grid">
-        <!-- Main Candlestick Panel -->
         <div class="panel">
           <div class="chart-toolbar">
             <div class="chart-controls-left">
@@ -744,7 +732,6 @@
           </div>
         </div>
 
-        <!-- Watchlist Column with View Buttons -->
         <div id="watchlist-panel" class="panel">
           <div class="watchlist-header">
             <h3>Watchlist</h3>
@@ -754,7 +741,6 @@
         </div>
       </section>
 
-      <!-- Quick Actions -->
       <section class="quick-actions">
         <h3>Quick Actions</h3>
         <div class="qa-grid">
@@ -794,14 +780,14 @@
     </main>
   </div>
 
-  <!-- Detail View Modal (Second Image Experience) -->
+  <!-- Detail View Modal -->
   <div id="detail-overlay" class="detail-overlay">
     <div class="detail-topbar">
       <div style="display:flex; align-items:center; gap:10px;">
         <button class="btn-ghost" onclick="closeDetailView()">← Back</button>
         <div>
           <strong id="detail-title" style="font-size:15px;">BTC · Bitcoin</strong>
-          <div id="detail-sub" style="font-size:11.5px; color:var(--muted);">Live Feed · 2s ticks</div>
+          <div id="detail-sub" style="font-size:11.5px; color:var(--muted);">CoinGecko Live + 2s Ticks</div>
         </div>
       </div>
 
@@ -814,4 +800,586 @@
     <div class="detail-tabs">
       <button class="d-tab" data-tab="Overview" onclick="switchDetailTab('Overview')">Overview</button>
       <button class="d-tab active" data-tab="Chart" onclick="switchDetailTab('Chart')">Chart</button>
-      <button class="d-tab" data-tab="Trades"
+      <button class="d-tab" data-tab="Trades" onclick="switchDetailTab('Trades')">Trades</button>
+      <button class="d-tab" data-tab="Risk" onclick="switchDetailTab('Risk')">Risk</button>
+      <button class="d-tab" data-tab="Notes" onclick="switchDetailTab('Notes')">Notes</button>
+    </div>
+
+    <div class="detail-body">
+      <div id="detail-tab-content">
+        <div class="chart-toolbar">
+          <div class="chart-controls-left">
+            <span class="chip active">1m</span>
+            <span class="chip" onclick="toggleIndicator()">Indicators</span>
+            <span class="chip" onclick="resetChartView()">Reset View</span>
+          </div>
+          <span id="detail-close-readout" style="font-size:12px; color:#38bdf8;"></span>
+        </div>
+
+        <div class="candle-stage" style="margin-top:10px;">
+          <div class="draw-rail">
+            <span>+</span><span>/</span><span>≈</span><span>T</span><span>🔒</span><span>🗑</span>
+          </div>
+          <canvas id="detail-candle-canvas" class="candle-canvas" style="height:360px;"></canvas>
+          <div id="detail-price-axis" class="price-axis">
+            <span>--</span><span>--</span><span>--</span><span>--</span><span>--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trade-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong id="trade-panel-heading">Trade BTC</strong>
+          <span id="trade-cash-hint" style="font-size:12.5px; color:var(--muted);">Cash: $0.00</span>
+        </div>
+        <div class="trade-row">
+          <input type="number" id="trade-usd-input" placeholder="Amount in USD (e.g. 250)" min="1" step="any" />
+          <button class="btn-primary" style="background:var(--green); color:#06110c;" onclick="runTrade('BUY')">Buy</button>
+          <button class="btn-primary" style="background:var(--red);" onclick="runTrade('SELL')">Sell</button>
+        </div>
+        <p id="trade-feedback" style="font-size:13px; color:#a59cff;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tdulyjlmfggbnuxiiuli.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_I9tt9U6hYf-vJVwFXICyBw_xJyMgAj3";
+    const COINGECKO_DEMO_KEY = ""; // Optional: paste free CoinGecko Demo API key if you have one
+    const DEMO_KEY = "northstar_demo_user";
+
+    const sb = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    const ASSETS = [
+      { id: "bitcoin", symbol: "BTC", name: "Bitcoin", price: 94250.00, change: 2.45 },
+      { id: "ethereum", symbol: "ETH", name: "Ethereum", price: 3420.50, change: -1.40 },
+      { id: "binancecoin", symbol: "BNB", name: "Binance", price: 685.20, change: 1.70 },
+      { id: "solana", symbol: "SOL", name: "Solana", price: 218.40, change: -3.30 },
+      { id: "ripple", symbol: "XRP", name: "Ripple", price: 2.42, change: 4.10 }
+    ];
+
+    const candleCache = {};
+    let activeSymbol = "BTC";
+    let activeDetailTab = "Chart";
+    let showMA = false;
+    let sessionState = null;
+    let liveTickerId = null;
+    let marketSyncId = null;
+
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      if (val > 0 && val < 1) {
+        return "$" + val.toLocaleString("en-US", {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4
+        });
+      }
+      return "$" + val.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById("status-banner");
+      if (!b) return;
+      b.textContent = msg;
+      b.style.display = "block";
+      setTimeout(() => { b.style.display = "none"; }, 3500);
+    }
+
+    function setActiveNav(btn, _section) {
+      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function setTimeframe(btn, _tf) {
+      btn.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderAllCharts();
+    }
+
+    function toggleIndicator() {
+      showMA = !showMA;
+      renderAllCharts();
+    }
+
+    function resetChartView() {
+      showMA = false;
+      renderAllCharts();
+    }
+
+    function buildCandles(basePrice, count = 16) {
+      const candles = [];
+      let prevClose = basePrice * 0.996;
+      for (let i = 0; i < count; i++) {
+        const wave = Math.sin(i * 0.85 + basePrice) * (basePrice * 0.0025);
+        const open = prevClose;
+        const close = open + wave + ((i % 3 === 0 ? 1 : -1) * basePrice * 0.0012);
+        const high = Math.max(open, close) + basePrice * 0.0016;
+        const low = Math.min(open, close) - basePrice * 0.0016;
+        candles.push({ open, close, high, low });
+        prevClose = close;
+      }
+      return candles;
+    }
+
+    function getSeriesForSymbol(symbol) {
+      const asset = ASSETS.find((a) => a.symbol === symbol) || ASSETS[0];
+      if (!candleCache[symbol]) {
+        candleCache[symbol] = buildCandles(asset.price, 16);
+      }
+      return candleCache[symbol];
+    }
+
+    function tickLiveCandles() {
+      ASSETS.forEach((asset) => {
+        const series = getSeriesForSymbol(asset.symbol);
+        const last = series[series.length - 1];
+        const driftPct = (Math.random() - 0.48) * 0.0022;
+        const nextPrice = Math.max(0.0001, last.close * (1 + driftPct));
+
+        asset.price = nextPrice;
+        last.close = nextPrice;
+        if (nextPrice > last.high) last.high = nextPrice;
+        if (nextPrice < last.low) last.low = nextPrice;
+      });
+
+      renderWatchlist();
+      renderAllCharts();
+      if (sessionState) renderProfileUI();
+
+      const activeAsset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
+      const livePriceEl = document.getElementById("detail-live-price");
+      if (livePriceEl) livePriceEl.textContent = fmtMoney(activeAsset.price);
+    }
+
+    async function fetchLiveMarketPrices() {
+      const ids = ASSETS.map((a) => a.id).join(",");
+      let url = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`;
+      if (COINGECKO_DEMO_KEY) {
+        url += `&x_cg_demo_api_key=${encodeURIComponent(COINGECKO_DEMO_KEY)}`;
+      }
+
+      const badge = document.getElementById("feed-status-badge");
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          if (badge) badge.textContent = "2s Tick (Rate Limited)";
+          return;
+        }
+        const json = await res.json();
+        let updatedAny = false;
+
+        ASSETS.forEach((asset) => {
+          const item = json[asset.id];
+          if (!item || typeof item.usd !== "number") return;
+          updatedAny = true;
+          asset.price = item.usd;
+          if (typeof item.usd_24h_change === "number") {
+            asset.change = Number(item.usd_24h_change.toFixed(2));
+          }
+
+          if (!candleCache[asset.symbol]) {
+            candleCache[asset.symbol] = buildCandles(asset.price, 16);
+          } else {
+            const series = candleCache[asset.symbol];
+            const last = series[series.length - 1];
+            last.close = asset.price;
+            if (asset.price > last.high) last.high = asset.price;
+            if (asset.price < last.low) last.low = asset.price;
+          }
+        });
+
+        if (updatedAny && badge) {
+          badge.textContent = "CoinGecko Live + 2s Tick";
+        }
+
+        renderWatchlist();
+        renderAllCharts();
+        if (sessionState) renderProfileUI();
+      } catch (_err) {
+        if (badge) badge.textContent = "2s Tick (Offline Fallback)";
+      }
+    }
+
+    function startLiveFeed() {
+      if (liveTickerId) clearInterval(liveTickerId);
+      if (marketSyncId) clearInterval(marketSyncId);
+
+      fetchLiveMarketPrices();
+      liveTickerId = setInterval(tickLiveCandles, 2000);
+      marketSyncId = setInterval(fetchLiveMarketPrices, 45000);
+    }
+
+    function drawCandlesticks(canvasId, axisId, symbol) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(143, 155, 183, 0.09)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 5; g++) {
+        const y = (h / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const candles = getSeriesForSymbol(symbol);
+      const minP = Math.min(...candles.map((c) => c.low));
+      const maxP = Math.max(...candles.map((c) => c.high));
+      const span = Math.max(0.0001, maxP - minP);
+
+      const padY = 18;
+      const toY = (p) => padY + (1 - (p - minP) / span) * (h - padY * 2);
+
+      const stepX = w / candles.length;
+      const bodyW = Math.max(6, stepX * 0.52);
+
+      candles.forEach((c, idx) => {
+        const cx = idx * stepX + stepX / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? "#16c784" : "#ea3943";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, toY(c.high));
+        ctx.lineTo(cx, toY(c.low));
+        ctx.stroke();
+
+        const yOpen = toY(c.open);
+        const yClose = toY(c.close);
+        const top = Math.min(yOpen, yClose);
+        const height = Math.max(3, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - bodyW / 2, top, bodyW, height);
+      });
+
+      if (showMA) {
+        ctx.strokeStyle = "#8b7cff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        candles.forEach((c, idx) => {
+          const cx = idx * stepX + stepX / 2;
+          const cy = toY((c.open + c.close) / 2);
+          if (idx === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+      }
+
+      const axisEl = document.getElementById(axisId);
+      if (axisEl) {
+        const labels = [4, 3, 2, 1, 0].map((k) => {
+          const val = minP + (span / 4) * k;
+          return val >= 100 ? val.toFixed(2) : val.toFixed(4);
+        });
+        axisEl.innerHTML = labels.map((l) => `<span>${l}</span>`).join("");
+      }
+
+      const last = candles[candles.length - 1];
+      const closeReadout = document.getElementById("detail-close-readout");
+      if (closeReadout) {
+        closeReadout.textContent = `${symbol} close: ${fmtMoney(last.close)}`;
+      }
+    }
+
+    function renderAllCharts() {
+      document.getElementById("main-chart-symbol").textContent = `${activeSymbol} / USD`;
+      drawCandlesticks("main-candle-canvas", "main-price-axis", activeSymbol);
+      if (document.getElementById("detail-overlay").classList.contains("open")) {
+        drawCandlesticks("detail-candle-canvas", "detail-price-axis", activeSymbol);
+      }
+    }
+
+    function renderWatchlist() {
+      const container = document.getElementById("watchlist-rows");
+      container.innerHTML = ASSETS.map((a) => {
+        const pos = a.change >= 0;
+        return `
+          <div class="watch-row">
+            <div class="watch-meta" onclick="selectAsset('${a.symbol}')">
+              <div class="coin-badge">${a.symbol[0]}</div>
+              <div>
+                <div class="watch-name">${a.name}</div>
+                <div class="watch-sym">${a.symbol}</div>
+              </div>
+            </div>
+            <div class="watch-right">
+              <div class="watch-price-box">
+                <div class="watch-price">${fmtMoney(a.price)}</div>
+                <div class="watch-chg ${pos ? "pos" : "neg"}">${pos ? "+" : ""}${a.change}%</div>
+              </div>
+              <button class="btn-view" onclick="openDetailView('${a.symbol}', 'Chart')">View</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectAsset(symbol) {
+      activeSymbol = symbol;
+      renderAllCharts();
+    }
+
+    function openDetailView(symbol, tab = "Chart") {
+      activeSymbol = symbol || activeSymbol;
+      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
+      document.getElementById("detail-title").textContent = `${asset.symbol} · ${asset.name}`;
+      document.getElementById("detail-live-price").textContent = fmtMoney(asset.price);
+      document.getElementById("trade-panel-heading").textContent = `Trade ${asset.symbol} (${asset.name})`;
+      document.getElementById("detail-overlay").classList.add("open");
+      switchDetailTab(tab);
+    }
+
+    function closeDetailView() {
+      document.getElementById("detail-overlay").classList.remove("open");
+    }
+
+    function switchDetailTab(tabName) {
+      activeDetailTab = tabName;
+      document.querySelectorAll(".d-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.tab === tabName);
+      });
+
+      const content = document.getElementById("detail-tab-content");
+      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
+      const profile = sessionState?.profile || {};
+      const holdings = profile.holdings || {};
+      const txs = Array.isArray(profile.transactions) ? profile.transactions : [];
+
+      if (tabName === "Chart") {
+        content.innerHTML = `
+          <div class="chart-toolbar">
+            <div class="chart-controls-left">
+              <span class="chip active">1m</span>
+              <span class="chip" onclick="toggleIndicator()">Indicators</span>
+              <span class="chip" onclick="resetChartView()">Reset View</span>
+            </div>
+            <span id="detail-close-readout" style="font-size:12px; color:#38bdf8;">${asset.symbol} close: ${fmtMoney(asset.price)}</span>
+          </div>
+          <div class="candle-stage" style="margin-top:10px;">
+            <div class="draw-rail">
+              <span>+</span><span>/</span><span>≈</span><span>T</span><span>🔒</span><span>🗑</span>
+            </div>
+            <canvas id="detail-candle-canvas" class="candle-canvas" style="height:350px;"></canvas>
+            <div id="detail-price-axis" class="price-axis"></div>
+          </div>
+        `;
+        setTimeout(() => drawCandlesticks("detail-candle-canvas", "detail-price-axis", activeSymbol), 20);
+      } else if (tabName === "Overview") {
+        content.innerHTML = `
+          <div class="panel">
+            <h3>${asset.name} (${asset.symbol}) Market Overview</h3>
+            <p style="color:var(--muted); font-size:14px;">Spot Price: <strong style="color:#fff;">${fmtMoney(asset.price)}</strong> · 24h Change: <strong class="${asset.change >= 0 ? "pos" : "neg"}">${asset.change >= 0 ? "+" : ""}${asset.change}%</strong></p>
+            <p style="color:var(--muted); font-size:13px;">Your ${asset.symbol} balance: <strong style="color:#fff;">${Number(holdings[asset.symbol] || 0).toFixed(6)} ${asset.symbol}</strong></p>
+          </div>
+        `;
+      } else if (tabName === "Trades") {
+        content.innerHTML = `
+          <div class="panel">
+            <h3>Recent Account Activity</h3>
+            ${txs.length ? txs.slice().reverse().slice(0, 8).map((tx) => `
+              <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+                <span><strong>${tx.type}</strong> ${tx.asset}</span>
+                <span>${fmtMoney(tx.amount)}</span>
+              </div>
+            `).join("") : `<p style="color:var(--muted); font-size:13px;">No trades or deposits recorded yet.</p>`}
+          </div>
+        `;
+      } else if (tabName === "Risk") {
+        content.innerHTML = `
+          <div class="panel">
+            <h3>Risk & Position Summary</h3>
+            <p style="color:var(--muted); font-size:13.5px; line-height:1.5;">Available Cash: <strong style="color:#fff;">${fmtMoney(profile.cash_balance || 0)}</strong>. Always size positions within your available cash balance—digital assets and equities carry market volatility.</p>
+          </div>
+        `;
+      } else if (tabName === "Notes") {
+        content.innerHTML = `
+          <div class="panel">
+            <h3>Account & Session Info</h3>
+            <p style="color:var(--muted); font-size:13px;">Signed in as: <strong style="color:#fff;">${profile.email || "Trader"}</strong> (${sessionState?.mode === "demo" ? "Demo Mode" : "Supabase Live"})</p>
+          </div>
+        `;
+      }
+    }
+
+    async function loadSession() {
+      const demoRaw = localStorage.getItem(DEMO_KEY);
+      if (demoRaw) {
+        try {
+          sessionState = { mode: "demo", profile: JSON.parse(demoRaw) };
+          return sessionState;
+        } catch {}
+      }
+
+      if (sb) {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          let profile = {
+            id: session.user.id,
+            email: session.user.email,
+            full_name: session.user.user_metadata?.full_name || session.user.email.split("@")[0],
+            cash_balance: 0,
+            holdings: {},
+            transactions: []
+          };
+
+          const { data: row } = await sb
+            .from("profiles")
+            .select("*")
+            .eq("id", session.user.id)
+            .maybeSingle();
+
+          if (row) {
+            profile = row;
+          } else {
+            await sb.from("profiles").upsert(profile);
+          }
+
+          sessionState = { mode: "supabase", user: session.user, profile };
+          return sessionState;
+        }
+      }
+
+      window.location.href = "index.html";
+      return null;
+    }
+
+    async function saveProfile() {
+      if (!sessionState) return;
+      if (sessionState.mode === "demo") {
+        localStorage.setItem(DEMO_KEY, JSON.stringify(sessionState.profile));
+      } else if (sb && sessionState.user) {
+        await sb.from("profiles").update({
+          cash_balance: sessionState.profile.cash_balance,
+          holdings: sessionState.profile.holdings,
+          transactions: sessionState.profile.transactions
+        }).eq("id", sessionState.user.id);
+      }
+      renderProfileUI();
+    }
+
+    function renderProfileUI() {
+      if (!sessionState) return;
+      const p = sessionState.profile;
+      const cash = Number(p.cash_balance || 0);
+      const holdings = p.holdings || {};
+      let holdingsUsd = 0;
+
+      for (const [sym, qty] of Object.entries(holdings)) {
+        const found = ASSETS.find((a) => a.symbol === sym);
+        if (found && Number(qty) > 0) holdingsUsd += Number(qty) * found.price;
+      }
+
+      const name = p.full_name || p.email || "Trader";
+      const initials = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase() || "NS";
+
+      document.getElementById("hello-heading").textContent = `Hello, ${name}`;
+      document.getElementById("total-portfolio-value").textContent = fmtMoney(cash + holdingsUsd);
+      document.getElementById("cash-balance-text").textContent = fmtMoney(cash);
+      document.getElementById("trade-cash-hint").textContent = `Cash: ${fmtMoney(cash)}`;
+      document.getElementById("mode-badge").textContent = sessionState.mode === "demo" ? "Demo Account" : "Live Supabase";
+      document.getElementById("user-initials").textContent = initials;
+      document.getElementById("detail-avatar").textContent = initials;
+    }
+
+    async function quickDeposit(amount) {
+      if (!sessionState) return;
+      sessionState.profile.cash_balance = Number(sessionState.profile.cash_balance || 0) + amount;
+      sessionState.profile.transactions = sessionState.profile.transactions || [];
+      sessionState.profile.transactions.push({
+        id: "TX-" + Date.now(),
+        type: "DEPOSIT",
+        asset: "USD",
+        amount,
+        date: new Date().toISOString()
+      });
+      await saveProfile();
+      showBanner(`Deposited ${fmtMoney(amount)} to your cash balance.`);
+    }
+
+    async function runTrade(side) {
+      const feedback = document.getElementById("trade-feedback");
+      const amount = Number(document.getElementById("trade-usd-input").value);
+      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
+
+      if (!amount || amount <= 0) {
+        feedback.textContent = "Enter a valid USD amount first.";
+        return;
+      }
+
+      sessionState.profile.holdings = sessionState.profile.holdings || {};
+      sessionState.profile.transactions = sessionState.profile.transactions || [];
+      const qty = amount / asset.price;
+      const cash = Number(sessionState.profile.cash_balance || 0);
+      const owned = Number(sessionState.profile.holdings[asset.symbol] || 0);
+
+      if (side === "BUY") {
+        if (cash < amount) {
+          feedback.textContent = "Insufficient cash balance. Use Deposit to add funds.";
+          return;
+        }
+        sessionState.profile.cash_balance = cash - amount;
+        sessionState.profile.holdings[asset.symbol] = owned + qty;
+      } else {
+        if (owned < qty) {
+          feedback.textContent = `Not enough ${asset.symbol} balance to sell.`;
+          return;
+        }
+        sessionState.profile.holdings[asset.symbol] = owned - qty;
+        sessionState.profile.cash_balance = cash + amount;
+      }
+
+      sessionState.profile.transactions.push({
+        id: "TX-" + Date.now(),
+        type: side,
+        asset: asset.symbol,
+        quantity: Number(qty.toFixed(6)),
+        amount,
+        date: new Date().toISOString()
+      });
+
+      document.getElementById("trade-usd-input").value = "";
+      feedback.textContent = `${side} ${qty.toFixed(6)} ${asset.symbol} (${fmtMoney(amount)}) completed.`;
+      await saveProfile();
+    }
+
+    async function signOutAll() {
+      localStorage.removeItem(DEMO_KEY);
+      if (sb) {
+        try { await sb.auth.signOut(); } catch {}
+      }
+      window.location.href = "index.html";
+    }
+
+    window.addEventListener("resize", renderAllCharts);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      renderWatchlist();
+      renderAllCharts();
+      startLiveFeed();
+      const st = await loadSession();
+      if (st) {
+        renderProfileUI();
+      }
+    });
+  </script>
+</body>
+</html>
