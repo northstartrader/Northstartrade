@@ -1,4 +1,4 @@
-// Northstar — app.js (Supabase JS v2 + Vanilla JS + Region Auto-Language & Translation)
+// Northstar — app.js (Supabase JS v2 + Vanilla JS)
 
 const SUPABASE_URL = "https://qjkmrqqjrlzwqmgcmzbh.supabase.co";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // Replace with your Supabase anon/publishable key
@@ -11,6 +11,11 @@ const supabaseClient =
 const DEMO_STORAGE_KEY = "northstar_demo_state_v1";
 const LANG_STORAGE_KEY = "northstar_lang_v1";
 const TRANSLATION_CACHE_KEY = "northstar_translation_cache_v1";
+
+const DEPOSIT_CONFIG = {
+  network: "TRON (TRC-20)",
+  address: "TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj"
+};
 
 // Simple global country list (plain names, easy to read and expand)
 const COUNTRIES = [
@@ -141,7 +146,6 @@ const SUPPORTED_LANGUAGES = {
   ms: { label: "Bahasa Melayu", dir: "ltr" }
 };
 
-// Built-in UI dictionary for instant translation without network delay
 const UI_TRANSLATIONS = {
   en: {
     signIn: "Sign In",
@@ -157,7 +161,8 @@ const UI_TRANSLATIONS = {
     demoUpdated: "Country updated in demo mode.",
     signInAgain: "Please sign in again to save settings.",
     validAmount: "Enter a valid positive amount.",
-    liveDepositGuard: "Live real-money deposits require verified payment processing.",
+    validTxHash: "Please enter a valid transaction hash (TXID).",
+    depositSubmitted: "Deposit submitted as PENDING. It will be credited after confirmation.",
     demoDepositSuccess: "Added to demo balance."
   },
   es: {
@@ -174,7 +179,8 @@ const UI_TRANSLATIONS = {
     demoUpdated: "País actualizado en modo demo.",
     signInAgain: "Vuelve a iniciar sesión para guardar la configuración.",
     validAmount: "Ingresa un monto positivo válido.",
-    liveDepositGuard: "Los depósitos reales requieren procesamiento de pagos verificado.",
+    validTxHash: "Ingresa un hash de transacción (TXID) válido.",
+    depositSubmitted: "Depósito enviado como PENDIENTE. Se acreditará tras confirmarse.",
     demoDepositSuccess: "Agregado al saldo demo."
   },
   fr: {
@@ -191,7 +197,8 @@ const UI_TRANSLATIONS = {
     demoUpdated: "Pays mis à jour en mode démo.",
     signInAgain: "Veuillez vous reconnecter pour enregistrer les paramètres.",
     validAmount: "Saisissez un montant positif valide.",
-    liveDepositGuard: "Les dépôts en argent réel nécessitent un paiement vérifié.",
+    validTxHash: "Saisissez un identifiant de transaction (TXID) valide.",
+    depositSubmitted: "Dépôt envoyé en ATTENTE. Il sera crédité après confirmation.",
     demoDepositSuccess: "Ajouté au solde démo."
   },
   de: {
@@ -208,7 +215,8 @@ const UI_TRANSLATIONS = {
     demoUpdated: "Land im Demomodus aktualisiert.",
     signInAgain: "Bitte melde dich erneut an, um Einstellungen zu speichern.",
     validAmount: "Gib einen gültigen positiven Betrag ein.",
-    liveDepositGuard: "Echtgeld-Einzahlungen erfordern eine geprüfte Zahlungsabwicklung.",
+    validTxHash: "Bitte gib einen gültigen Transaktions-Hash (TXID) ein.",
+    depositSubmitted: "Einzahlung als AUSSTEHEND gesendet. Gutschrift nach Bestätigung.",
     demoDepositSuccess: "Zum Demoguthaben hinzugefügt."
   },
   pt: {
@@ -225,7 +233,8 @@ const UI_TRANSLATIONS = {
     demoUpdated: "País atualizado no modo demo.",
     signInAgain: "Faça login novamente para salvar as configurações.",
     validAmount: "Insira um valor positivo válido.",
-    liveDepositGuard: "Depósitos com dinheiro real exigem processamento verificado.",
+    validTxHash: "Insira um hash de transação (TXID) válido.",
+    depositSubmitted: "Depósito enviado como PENDENTE. Será creditado após confirmação.",
     demoDepositSuccess: "Adicionado ao saldo demo."
   },
   ar: {
@@ -242,10 +251,81 @@ const UI_TRANSLATIONS = {
     demoUpdated: "تم تحديث الدولة في الوضع التجريبي.",
     signInAgain: "يرجى تسجيل الدخول مرة أخرى لحفظ الإعدادات.",
     validAmount: "أدخل مبلغاً موجباً صحيحاً.",
-    liveDepositGuard: "تتطلب الإيداعات الحقيقية معالجة دفع موثقة.",
+    validTxHash: "أدخل تجزئة معاملة (TXID) صحيحة.",
+    depositSubmitted: "تم إرسال الإيداع كـ قيد الانتظار وسيُضاف بعد التأكيد.",
     demoDepositSuccess: "تمت الإضافة إلى الرصيد التجريبي."
   }
 };
+
+// 56 Stocks, Gold/ETFs & Crypto Assets for Market & Trading UI
+const MARKET_ASSETS = [
+  // Gold & Commodities / ETFs
+  { symbol: "GLD", name: "SPDR Gold Shares", category: "Gold & ETFs", price: 245.0 },
+  { symbol: "IAU", name: "iShares Gold Trust", category: "Gold & ETFs", price: 49.5 },
+  { symbol: "AAAU", name: "Goldman Sachs Physical Gold ETF", category: "Gold & ETFs", price: 25.4 },
+  { symbol: "SLV", name: "iShares Silver Trust", category: "Gold & ETFs", price: 28.2 },
+  { symbol: "SPY", name: "SPDR S&P 500 ETF Trust", category: "Gold & ETFs", price: 585.0 },
+  { symbol: "QQQ", name: "Invesco QQQ Trust", category: "Gold & ETFs", price: 505.0 },
+  { symbol: "VOO", name: "Vanguard S&P 500 ETF", category: "Gold & ETFs", price: 535.0 },
+  { symbol: "USO", name: "United States Oil Fund", category: "Gold & ETFs", price: 76.0 },
+
+  // Mega-Cap Tech & AI
+  { symbol: "TSLA", name: "Tesla, Inc.", category: "Stocks", price: 255.0 },
+  { symbol: "AAPL", name: "Apple Inc.", category: "Stocks", price: 235.0 },
+  { symbol: "NVDA", name: "NVIDIA Corporation", category: "Stocks", price: 138.0 },
+  { symbol: "MSFT", name: "Microsoft Corporation", category: "Stocks", price: 428.0 },
+  { symbol: "AMZN", name: "Amazon.com, Inc.", category: "Stocks", price: 205.0 },
+  { symbol: "GOOGL", name: "Alphabet Inc.", category: "Stocks", price: 178.0 },
+  { symbol: "META", name: "Meta Platforms, Inc.", category: "Stocks", price: 580.0 },
+  { symbol: "AMD", name: "Advanced Micro Devices, Inc.", category: "Stocks", price: 155.0 },
+  { symbol: "NFLX", name: "Netflix, Inc.", category: "Stocks", price: 710.0 },
+  { symbol: "CRM", name: "Salesforce, Inc.", category: "Stocks", price: 295.0 },
+  { symbol: "ORCL", name: "Oracle Corporation", category: "Stocks", price: 172.0 },
+  { symbol: "ADBE", name: "Adobe Inc.", category: "Stocks", price: 495.0 },
+  { symbol: "INTC", name: "Intel Corporation", category: "Stocks", price: 24.0 },
+  { symbol: "QCOM", name: "Qualcomm Incorporated", category: "Stocks", price: 170.0 },
+  { symbol: "AVGO", name: "Broadcom Inc.", category: "Stocks", price: 175.0 },
+
+  // Consumer, Retail & Mobility
+  { symbol: "COST", name: "Costco Wholesale Corporation", category: "Stocks", price: 890.0 },
+  { symbol: "WMT", name: "Walmart Inc.", category: "Stocks", price: 84.0 },
+  { symbol: "KO", name: "The Coca-Cola Company", category: "Stocks", price: 64.0 },
+  { symbol: "PEP", name: "PepsiCo, Inc.", category: "Stocks", price: 172.0 },
+  { symbol: "MCD", name: "McDonald's Corporation", category: "Stocks", price: 298.0 },
+  { symbol: "NKE", name: "NIKE, Inc.", category: "Stocks", price: 82.0 },
+  { symbol: "SBUX", name: "Starbucks Corporation", category: "Stocks", price: 96.0 },
+  { symbol: "DIS", name: "The Walt Disney Company", category: "Stocks", price: 102.0 },
+  { symbol: "ABNB", name: "Airbnb, Inc.", category: "Stocks", price: 135.0 },
+  { symbol: "UBER", name: "Uber Technologies, Inc.", category: "Stocks", price: 74.0 },
+
+  // Finance & Payments
+  { symbol: "JPM", name: "JPMorgan Chase & Co.", category: "Stocks", price: 225.0 },
+  { symbol: "BAC", name: "Bank of America Corporation", category: "Stocks", price: 42.0 },
+  { symbol: "GS", name: "The Goldman Sachs Group, Inc.", category: "Stocks", price: 515.0 },
+  { symbol: "MS", name: "Morgan Stanley", category: "Stocks", price: 118.0 },
+  { symbol: "V", name: "Visa Inc.", category: "Stocks", price: 292.0 },
+  { symbol: "MA", name: "Mastercard Incorporated", category: "Stocks", price: 495.0 },
+  { symbol: "AXP", name: "American Express Company", category: "Stocks", price: 270.0 },
+  { symbol: "BLK", name: "BlackRock, Inc.", category: "Stocks", price: 940.0 },
+
+  // Healthcare & Energy
+  { symbol: "JNJ", name: "Johnson & Johnson", category: "Stocks", price: 160.0 },
+  { symbol: "LLY", name: "Eli Lilly and Company", category: "Stocks", price: 880.0 },
+  { symbol: "UNH", name: "UnitedHealth Group Incorporated", category: "Stocks", price: 585.0 },
+  { symbol: "PFE", name: "Pfizer Inc.", category: "Stocks", price: 28.0 },
+  { symbol: "ABBV", name: "AbbVie Inc.", category: "Stocks", price: 192.0 },
+  { symbol: "MRK", name: "Merck & Co., Inc.", category: "Stocks", price: 114.0 },
+  { symbol: "XOM", name: "Exxon Mobil Corporation", category: "Stocks", price: 120.0 },
+  { symbol: "CVX", name: "Chevron Corporation", category: "Stocks", price: 152.0 },
+
+  // Crypto
+  { symbol: "BTC", name: "Bitcoin", category: "Crypto", price: 96000.0 },
+  { symbol: "ETH", name: "Ethereum", category: "Crypto", price: 3500.0 },
+  { symbol: "SOL", name: "Solana", category: "Crypto", price: 215.0 },
+  { symbol: "XRP", name: "XRP", category: "Crypto", price: 2.35 },
+  { symbol: "BNB", name: "BNB", category: "Crypto", price: 680.0 },
+  { symbol: "ADA", name: "Cardano", category: "Crypto", price: 0.95 }
+];
 
 const DEFAULT_STATE = {
   isDemo: false,
@@ -306,7 +386,6 @@ function saveTranslationCache(cache) {
   }
 }
 
-// Translates arbitrary strings via MyMemory API when language is not English, with caching
 async function translateDynamicText(text, targetLang = appState.language, sourceLang = "en") {
   if (!text || !targetLang || targetLang === sourceLang) return text;
 
@@ -332,7 +411,7 @@ async function translateDynamicText(text, targetLang = appState.language, source
       return translated;
     }
   } catch {
-    // Fall back gracefully to original text if offline or rate-limited
+    // Fall back gracefully if offline or rate-limited
   }
 
   return text;
@@ -350,7 +429,6 @@ async function applyLanguage(langCode, persist = true) {
   document.documentElement.lang = validLang;
   document.documentElement.dir = meta.dir;
 
-  // 1. Update all elements with data-i18n="key"
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (key) {
@@ -358,7 +436,6 @@ async function applyLanguage(langCode, persist = true) {
     }
   });
 
-  // 2. Auto-translate any elements marked with data-auto-translate="true"
   if (validLang !== "en") {
     const autoEls = document.querySelectorAll("[data-auto-translate='true']");
     for (const el of autoEls) {
@@ -399,7 +476,7 @@ function populateLanguageSelect(selectId = "languageSelect") {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Country Dropdown Helpers                                                   */
+/* Country Dropdown & Market Rendering                                        */
 /* -------------------------------------------------------------------------- */
 
 function populateCountrySelect(selectId, selectedCountry = "") {
@@ -425,8 +502,43 @@ function initCountrySelectors() {
   populateCountrySelect("settingsCountrySelect", initialCountry);
 }
 
+function renderMarketAssets(containerId = "marketList", filterText = "", category = "ALL") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const query = filterText.trim().toLowerCase();
+  const filtered = MARKET_ASSETS.filter((asset) => {
+    const matchesCategory = category === "ALL" || asset.category === category;
+    const matchesQuery =
+      !query ||
+      asset.symbol.toLowerCase().includes(query) ||
+      asset.name.toLowerCase().includes(query);
+    return matchesCategory && matchesQuery;
+  });
+
+  container.innerHTML = filtered
+    .map(
+      (asset) => `
+      <div class="market-asset-row" data-symbol="${asset.symbol}">
+        <div>
+          <strong>${asset.symbol}</strong>
+          <span>${asset.name}</span>
+          <small>${asset.category}</small>
+        </div>
+        <div>
+          <span>$${Number(asset.price).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })}</span>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
 /* -------------------------------------------------------------------------- */
-/* Demo & Session State Helpers                                               */
+/* Demo, Session & Deposit Helpers                                            */
 /* -------------------------------------------------------------------------- */
 
 function saveDemoState() {
@@ -477,8 +589,133 @@ function showMessage(message, isError = false) {
   }
 }
 
+function initDepositAddressUI() {
+  const addrEl = document.getElementById("depositAddressText");
+  if (addrEl) {
+    addrEl.textContent = DEPOSIT_CONFIG.address;
+  }
+
+  const netEl = document.getElementById("depositNetworkText");
+  if (netEl) {
+    netEl.textContent = DEPOSIT_CONFIG.network;
+  }
+
+  const copyBtn = document.getElementById("copyDepositAddressBtn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(DEPOSIT_CONFIG.address);
+        showMessage("Deposit address copied.");
+      } catch {
+        showMessage("Could not copy automatically. Copy the address manually.", true);
+      }
+    });
+  }
+}
+
+function recordSimulatedDeposit(amount) {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) {
+    showMessage(t("validAmount"), true);
+    return;
+  }
+
+  appState.cashBalance = Number((appState.cashBalance + num).toFixed(2));
+  appState.history.unshift({
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    type: "DEMO_DEPOSIT",
+    amount: num,
+    timestamp: new Date().toISOString()
+  });
+
+  saveDemoState();
+  renderDashboardUI();
+  showMessage(`$${num.toFixed(2)} — ${t("demoDepositSuccess")}`);
+}
+
+async function submitPendingDeposit(txHash, amount) {
+  const cleanHash = (txHash || "").trim();
+  const numAmount = Number(amount);
+
+  if (!cleanHash || cleanHash.length < 10) {
+    showMessage(t("validTxHash"), true);
+    return;
+  }
+
+  if (!Number.isFinite(numAmount) || numAmount <= 0) {
+    showMessage(t("validAmount"), true);
+    return;
+  }
+
+  if (appState.isDemo) {
+    recordSimulatedDeposit(numAmount);
+    return;
+  }
+
+  if (!supabaseClient) {
+    showMessage("Supabase client is not configured.", true);
+    return;
+  }
+
+  const {
+    data: { user }
+  } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    showMessage("Please sign in first to submit a deposit.", true);
+    return;
+  }
+
+  const { error } = await supabaseClient.from("deposits").insert({
+    user_id: user.id,
+    network: DEPOSIT_CONFIG.network,
+    deposit_address: DEPOSIT_CONFIG.address,
+    tx_hash: cleanHash,
+    amount: numAmount,
+    status: "pending"
+  });
+
+  if (error) {
+    showMessage(error.message, true);
+    return;
+  }
+
+  showMessage(t("depositSubmitted"));
+  await renderUserDeposits();
+}
+
+async function renderUserDeposits(containerId = "depositHistoryList") {
+  const container = document.getElementById(containerId);
+  if (!container || !supabaseClient || appState.isDemo) return;
+
+  const {
+    data: { user }
+  } = await supabaseClient.auth.getUser();
+  if (!user) return;
+
+  const { data, error } = await supabaseClient
+    .from("deposits")
+    .select("id, tx_hash, amount, status, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error || !data) return;
+
+  container.innerHTML = data
+    .map(
+      (d) => `
+      <div class="deposit-item">
+        <span>$${Number(d.amount).toFixed(2)} — <strong>${String(d.status).toUpperCase()}</strong></span>
+        <small>${d.tx_hash}</small>
+      </div>
+    `
+    )
+    .join("");
+}
+
 /* -------------------------------------------------------------------------- */
-/* Authentication (Sign Up, Sign In, Sign Out)                                */
+/* Authentication & Profile Actions                                           */
 /* -------------------------------------------------------------------------- */
 
 async function signUpUser(email, password, country) {
@@ -559,10 +796,6 @@ async function signOutUser() {
   }
   window.location.href = "index.html";
 }
-
-/* -------------------------------------------------------------------------- */
-/* Profile Loading & Settings Updates                                         */
-/* -------------------------------------------------------------------------- */
 
 async function loadActiveUserState() {
   const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
@@ -655,7 +888,11 @@ async function saveSettingsCountry(newCountry, autoSwitchLanguage = true) {
 
   const { error } = await supabaseClient
     .from("profiles")
-    .update({ country: newCountry, language: appState.language })
+    .update({
+      country: newCountry,
+      language: appState.language,
+      updated_at: new Date().toISOString()
+    })
     .eq("id", user.id);
 
   if (error) {
@@ -663,35 +900,6 @@ async function saveSettingsCountry(newCountry, autoSwitchLanguage = true) {
   } else {
     showMessage(t("countrySaved"));
   }
-}
-
-/* -------------------------------------------------------------------------- */
-/* Demo / Simulated Balance Actions                                           */
-/* -------------------------------------------------------------------------- */
-
-function recordSimulatedDeposit(amount) {
-  const num = Number(amount);
-  if (!Number.isFinite(num) || num <= 0) {
-    showMessage(t("validAmount"), true);
-    return;
-  }
-
-  if (!appState.isDemo) {
-    showMessage(t("liveDepositGuard"), true);
-    return;
-  }
-
-  appState.cashBalance = Number((appState.cashBalance + num).toFixed(2));
-  appState.history.unshift({
-    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-    type: "DEMO_DEPOSIT",
-    amount: num,
-    timestamp: new Date().toISOString()
-  });
-
-  saveDemoState();
-  renderDashboardUI();
-  showMessage(`$${num.toFixed(2)} — ${t("demoDepositSuccess")}`);
 }
 
 function renderDashboardUI() {
@@ -723,9 +931,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCountrySelectors();
   populateLanguageSelect("languageSelect");
   await applyLanguage(appState.language, false);
+  initDepositAddressUI();
+  renderMarketAssets("marketList");
   renderDashboardUI();
+  await renderUserDeposits();
 
-  // When a user picks a country on sign-up or settings, preview matching language
   const countrySelect = document.getElementById("countrySelect");
   if (countrySelect) {
     countrySelect.addEventListener("change", async (e) => {
@@ -780,6 +990,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveCountryBtn.addEventListener("click", async () => {
       const country = document.getElementById("settingsCountrySelect")?.value || "";
       await saveSettingsCountry(country, true);
+    });
+  }
+
+  const depositForm = document.getElementById("depositSubmitForm");
+  if (depositForm) {
+    depositForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const txHash = document.getElementById("depositTxHashInput")?.value || "";
+      const amount = document.getElementById("depositAmountInput")?.value || "";
+      await submitPendingDeposit(txHash, amount);
     });
   }
 
