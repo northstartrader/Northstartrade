@@ -7,125 +7,134 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="min-h-screen flex">
+<body class="bg-[#070911] text-slate-200 min-h-screen">
 
-  <!-- Sidebar -->
-  <aside class="ns-sidebar w-64 flex flex-col justify-between p-5 hidden md:flex shrink-0">
-    <div>
-      <div class="flex items-center gap-3 px-2 mb-10">
-        <div class="w-9 h-9 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 flex items-center justify-center text-[#7c69ef] font-bold text-lg">
-          <i class="fa-solid fa-compass"></i>
-        </div>
-        <span class="text-xl font-bold tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
-      </div>
+  <div class="flex min-h-screen">
 
-      <nav class="space-y-1.5 text-sm font-medium">
-        <a href="dashboard.html" class="nav-item">
-          <i class="fa-solid fa-house w-4"></i>
-          <span>Dashboard</span>
-        </a>
-        <a href="portfolio.html" class="nav-item">
-          <i class="fa-solid fa-wallet w-4"></i>
-          <span>Portfolio</span>
-        </a>
-        <a href="market.html" class="nav-item">
-          <i class="fa-solid fa-chart-simple w-4"></i>
-          <span>Market</span>
-        </a>
-        <a href="deposit.html" class="nav-item">
-          <i class="fa-solid fa-arrow-down w-4"></i>
-          <span>Deposit</span>
-        </a>
-        <a href="withdraw.html" class="nav-item">
-          <i class="fa-solid fa-arrow-up w-4"></i>
-          <span>Withdraw</span>
-        </a>
-        <a href="settings.html" class="nav-item active">
-          <i class="fa-solid fa-gear w-4 text-[#7c69ef]"></i>
-          <span>Settings</span>
-        </a>
-        <button type="button" id="logout-btn" class="nav-item w-full text-left hover:!text-rose-400">
-          <i class="fa-solid fa-right-from-bracket w-4"></i>
-          <span>Sign Out</span>
-        </button>
-      </nav>
-    </div>
-
-    <div class="card p-4 text-center">
-      <p class="text-xs text-slate-400 mb-1">Active Account</p>
-      <p id="settings-sidebar-email" class="text-xs font-semibold text-white truncate">trader@northstar.trade</p>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
-  <main class="flex-1 p-6 lg:p-8 overflow-y-auto space-y-6 max-w-4xl">
-
-    <header>
-      <h1 class="text-xl font-semibold text-white">Account Settings</h1>
-      <p class="text-xs text-slate-400 mt-0.5">Manage your profile, deposit wallet address, and account preferences</p>
-    </header>
-
-    <!-- Mobile Quick Page Nav -->
-    <div class="flex md:hidden items-center gap-2 overflow-x-auto pb-1 text-xs">
-      <a href="dashboard.html" class="px-3 py-1.5 rounded-lg bg-[#121626] border border-[#1d243b] text-slate-300 shrink-0">Dashboard</a>
-      <a href="portfolio.html" class="px-3 py-1.5 rounded-lg bg-[#121626] border border-[#1d243b] text-slate-300 shrink-0">Portfolio</a>
-      <a href="market.html" class="px-3 py-1.5 rounded-lg bg-[#121626] border border-[#1d243b] text-slate-300 shrink-0">Market</a>
-      <a href="deposit.html" class="px-3 py-1.5 rounded-lg bg-[#121626] border border-[#1d243b] text-slate-300 shrink-0">Deposit</a>
-      <a href="withdraw.html" class="px-3 py-1.5 rounded-lg bg-[#121626] border border-[#1d243b] text-slate-300 shrink-0">Withdraw</a>
-      <a href="settings.html" class="px-3 py-1.5 rounded-lg bg-[#5b46f6] text-white font-medium shrink-0">Settings</a>
-    </div>
-
-    <!-- Profile Form -->
-    <section class="card p-6 space-y-4">
-      <h2 class="text-sm font-semibold text-white">Profile Information</h2>
-      <form id="profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1.5">Display Name</label>
-          <input type="text" id="settings-name" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1.5">Email Address</label>
-          <input type="email" id="settings-email" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#090c15] border border-[#1d243b] text-sm text-white focus:border-[#5b46f6] focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2 flex items-center justify-between pt-2">
-          <span id="profile-saved-msg" class="text-xs text-emerald-400 hidden">Profile updated!</span>
-          <button type="submit" class="glow-btn px-5 py-2.5 rounded-lg text-xs font-semibold text-white ml-auto">
-            Save Changes
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- Deposit Wallet Settings -->
-    <section class="card p-6 space-y-3">
-      <h2 class="text-sm font-semibold text-white">Deposit Wallet (TRON / TRC20)</h2>
-      <p class="text-xs text-slate-400">Configured USDT (TRC20) deposit destination used on the Deposit page:</p>
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#090c15] border border-[#1d243b] rounded-lg p-3.5">
-        <code id="settings-usdt-addr" class="font-mono text-xs text-indigo-300 break-all">TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj</code>
-        <button type="button" id="copy-settings-addr" class="px-3 py-1.5 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-xs font-medium text-[#9888ff] hover:text-white transition">
-          Copy Address
-        </button>
-      </div>
-    </section>
-
-    <!-- Session & Demo Reset -->
-    <section class="card p-6 flex flex-wrap items-center justify-between gap-4">
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-[#0b0e19] border-r border-[#171c2e] p-5 justify-between shrink-0">
       <div>
-        <h2 class="text-sm font-semibold text-white">Reset Demo Balance & History</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Restore starting cash ($12,345.67) and clear holdings.</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <button type="button" id="reset-demo-btn" class="px-4 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold hover:bg-amber-500/25 transition">
-          Reset Account
-        </button>
-        <button type="button" id="logout-btn-mobile" class="px-4 py-2 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold hover:bg-rose-500/25 transition">
-          Sign Out
-        </button>
-      </div>
-    </section>
+        <div class="flex items-center gap-2.5 mb-8">
+          <div class="w-8 h-8 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-[#7c69ef] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <span class="font-bold text-lg tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
+        </div>
 
-  </main>
+        <nav class="space-y-1 text-sm">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-table-cells-large w-4"></i> Dashboard
+          </a>
+          <a href="portfolio.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-briefcase w-4"></i> Portfolio
+          </a>
+          <a href="market.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-chart-line w-4"></i> Market
+          </a>
+          <a href="deposit.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-arrow-down-to-bracket w-4"></i> Deposit
+          </a>
+          <a href="withdraw.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-arrow-up-from-bracket w-4"></i> Withdraw
+          </a>
+          <a href="activity.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-clock-rotate-left w-4"></i> Activity
+          </a>
+          <a href="support.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-headset w-4"></i> Support
+          </a>
+          <a href="settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#5b46f6]/15 text-[#8b78ff] font-medium">
+            <i class="fa-solid fa-gear w-4"></i> Settings
+          </a>
+        </nav>
+
+        <div class="mt-8 p-3.5 rounded-xl bg-[#080b14] border border-[#171c2e]">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">Signed In As</p>
+          <p id="settings-sidebar-email" class="text-xs font-medium text-white mt-1 break-all">—</p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[#171c2e]">
+        <button type="button" id="logout-btn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 transition">
+          <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="h-16 bg-[#0b0e19] border-b border-[#171c2e] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-[#5b46f6]/20 text-[#7c69ef] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <h1 class="text-base sm:text-lg font-semibold text-white">Account Settings</h1>
+        </div>
+
+        <button type="button" id="logout-btn-mobile" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-medium">
+          Out
+        </button>
+      </header>
+
+      <!-- Mobile Quick Nav -->
+      <div class="flex lg:hidden gap-2 overflow-x-auto px-4 py-2.5 bg-[#0b0e19] border-b border-[#171c2e] text-xs shrink-0">
+        <a href="dashboard.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Dashboard</a>
+        <a href="portfolio.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Portfolio</a>
+        <a href="market.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Market</a>
+        <a href="deposit.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Deposit</a>
+        <a href="withdraw.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Withdraw</a>
+        <a href="activity.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Activity</a>
+        <a href="support.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Support</a>
+        <a href="settings.html" class="px-3 py-1.5 rounded-full bg-[#5b46f6] text-white font-medium whitespace-nowrap">Settings</a>
+      </div>
+
+      <!-- Settings Body -->
+      <main class="p-4 sm:p-6 max-w-3xl w-full mx-auto space-y-6">
+
+        <div class="rounded-2xl p-6 bg-[#0b0e19] border border-[#171c2e]">
+          <h2 class="text-base font-semibold text-white mb-4">Profile Details</h2>
+
+          <form id="profile-form" class="space-y-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Full Name</label>
+              <input type="text" id="settings-name" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#080b14] border border-[#232c47] text-sm text-white focus:border-[#6c5ce7] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Email Address</label>
+              <input type="email" id="settings-email" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#080b14] border border-[#232c47] text-sm text-white focus:border-[#6c5ce7] focus:outline-none" />
+            </div>
+
+            <p id="profile-saved-msg" class="text-xs text-emerald-400 font-medium hidden">Profile saved.</p>
+
+            <button type="submit" class="glow-btn px-5 py-2.5 rounded-lg text-xs font-semibold text-white">
+              Save Changes
+            </button>
+          </form>
+        </div>
+
+        <div class="rounded-2xl p-6 bg-[#0b0e19] border border-[#171c2e] space-y-3">
+          <h2 class="text-base font-semibold text-white">Deposit Wallet (USDT TRC20)</h2>
+          <p class="font-mono text-xs text-indigo-300 break-all bg-[#080b14] p-3 rounded-lg border border-[#1c233a]">
+            TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj
+          </p>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" id="copy-settings-addr" class="px-3.5 py-2 rounded-lg bg-[#121626] border border-[#232c47] text-xs font-medium text-white hover:border-[#6c5ce7]">
+              Copy Address
+            </button>
+            <button type="button" id="reset-demo-btn" class="px-3.5 py-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs font-medium text-rose-400 hover:bg-rose-500/20">
+              Reset Balance & Holdings
+            </button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
