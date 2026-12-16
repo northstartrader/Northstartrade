@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northstar — Market</title>
+  <title>Northstar — Global Markets</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -24,4 +24,157 @@
         </div>
 
         <nav class="space-y-1 text-sm">
-          <a href="dashboard
+          <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-table-cells-large w-4"></i> Dashboard
+          </a>
+          <a href="portfolio.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-briefcase w-4"></i> Portfolio
+          </a>
+          <a href="market.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#5b46f6]/15 text-[#8b78ff] font-medium" data-auto-translate="true">
+            <i class="fa-solid fa-chart-line w-4"></i> Market
+          </a>
+          <a href="deposit.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-arrow-down-to-bracket w-4"></i> Deposit
+          </a>
+          <a href="withdraw.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-arrow-up-from-bracket w-4"></i> Withdraw
+          </a>
+          <a href="activity.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-clock-rotate-left w-4"></i> Activity
+          </a>
+          <a href="support.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-headset w-4"></i> Support
+          </a>
+          <a href="settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" data-auto-translate="true">
+            <i class="fa-solid fa-gear w-4"></i> Settings
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-[#171c2e]">
+        <button type="button" id="logout-btn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 transition" data-i18n="signOut">
+          <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="h-16 bg-[#0b0e19] border-b border-[#171c2e] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-[#5b46f6]/20 text-[#7c69ef] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-semibold text-white" data-auto-translate="true">Global Markets (56+ Assets)</h1>
+            <p class="text-[11px] text-slate-400 hidden sm:block"><span id="userCountryDisplay">United States</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <select id="languageSelect" aria-label="Language" class="bg-[#121626] border border-[#1d243b] text-xs text-slate-200 px-2.5 py-1.5 rounded-lg focus:border-[#5b46f6] focus:outline-none"></select>
+          <a href="settings.html" class="w-9 h-9 rounded-full bg-[#5b46f6]/25 border border-[#5b46f6]/50 text-[#a596ff] font-semibold text-xs flex items-center justify-center">
+            <span id="user-initials">NS</span>
+          </a>
+          <button type="button" id="logout-btn-mobile" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-medium">
+            Out
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Quick Nav -->
+      <div class="flex lg:hidden gap-2 overflow-x-auto px-4 py-2.5 bg-[#0b0e19] border-b border-[#171c2e] text-xs shrink-0">
+        <a href="dashboard.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Dashboard</a>
+        <a href="portfolio.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Portfolio</a>
+        <a href="market.html" class="px-3 py-1.5 rounded-full bg-[#5b46f6] text-white font-medium whitespace-nowrap">Market</a>
+        <a href="deposit.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Deposit</a>
+        <a href="withdraw.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Withdraw</a>
+        <a href="activity.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Activity</a>
+        <a href="support.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Support</a>
+        <a href="settings.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Settings</a>
+      </div>
+
+      <main class="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- Search & Category Filter Card -->
+        <div class="rounded-2xl p-5 bg-[#0b0e19] border border-[#171c2e] space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass text-xs text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="search"
+                id="marketSearchInput"
+                placeholder="Search TSLA, GLD, IAU, BTC, ETH, AAPL, NVDA..."
+                class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#080a12] border border-[#232c47] text-sm text-white placeholder-slate-500 focus:border-[#5b46f6] focus:outline-none"
+              />
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-[#080a12] p-1.5 rounded-xl border border-[#1b2238] text-xs shrink-0">
+              <button type="button" class="cat-btn px-3 py-1.5 rounded-lg bg-[#5b46f6] text-white font-medium" data-category="All">All (56)</button>
+              <button type="button" class="cat-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white" data-category="Stocks">Stocks</button>
+              <button type="button" class="cat-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white" data-category="Gold & ETFs">Gold &amp; ETFs</button>
+              <button type="button" class="cat-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white" data-category="Crypto">Crypto</button>
+            </div>
+          </div>
+
+          <!-- Full Market Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="text-[11px] uppercase text-slate-400 border-b border-[#171c2e]">
+                <tr>
+                  <th class="pb-3 font-medium" data-auto-translate="true">Symbol</th>
+                  <th class="pb-3 font-medium" data-auto-translate="true">Asset Name</th>
+                  <th class="pb-3 font-medium" data-auto-translate="true">Category</th>
+                  <th class="pb-3 font-medium" data-auto-translate="true">Price (USD)</th>
+                  <th class="pb-3 font-medium text-right" data-auto-translate="true">Action</th>
+                </tr>
+              </thead>
+              <tbody id="full-market-table-body" class="divide-y divide-[#151a2b]"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Buy / Sell Modal -->
+  <div id="action-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md rounded-2xl bg-[#0b0e19] border border-[#232c47] p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-base font-semibold text-white">Trade Asset</h3>
+        <button type="button" onclick="closeActionModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="action-form" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5" data-auto-translate="true">Select Asset</label>
+          <select id="modal-asset" class="w-full px-3.5 py-2.5 rounded-lg bg-[#080b14] border border-[#232c47] text-sm text-white focus:border-[#6c5ce7] focus:outline-none"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5" data-auto-translate="true">Amount (USD)</label>
+          <input type="number" id="modal-amount" step="0.01" min="0.01" placeholder="100.00" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#080b14] border border-[#232c47] text-sm text-white focus:border-[#6c5ce7] focus:outline-none" />
+        </div>
+
+        <p id="modal-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeActionModal()" class="px-4 py-2 rounded-lg bg-[#121626] border border-[#1d243b] text-xs font-medium text-slate-300 hover:text-white">
+            Cancel
+          </button>
+          <button type="submit" class="glow-btn px-5 py-2 rounded-lg text-xs font-semibold text-white">
+            Confirm
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
