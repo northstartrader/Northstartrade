@@ -3,1382 +3,463 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Northstar — Trading Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>Northstar — Dashboard</title>
   <style>
     :root {
-      --bg: #070911;
-      --surface: #0e121f;
-      --card: #121728;
-      --card-2: #171d33;
-      --border: #232b47;
-      --primary: #5a4ff3;
-      --primary-hover: #6c62ff;
-      --text: #f5f7ff;
-      --muted: #8f9bb7;
-      --green: #16c784;
-      --red: #ea3943;
-      --accent-purple: #8b7cff;
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-border: #1f2a44;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #34d399;
+      --danger: #f87171;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
+      line-height: 1.5;
       min-height: 100vh;
     }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 230px 1fr;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 20px 16px;
+    /* Top Header */
+    header {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 12px;
+      padding: 16px 24px;
+      background-color: var(--panel);
+      border-bottom: 1px solid var(--panel-border);
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
+      font-size: 1.25rem;
       font-weight: 700;
-      padding: 4px 8px;
+      letter-spacing: 0.4px;
+      color: var(--accent);
     }
 
-    .brand-logo {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #5a4ff3, #38bdf8);
+    .header-controls {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 16px;
-    }
-
-    .nav-item {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      padding: 11px 12px;
-      border-radius: 10px;
+    }
+
+    .user-meta {
+      font-size: 0.9rem;
       color: var(--muted);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      border: none;
+    }
+
+    /* Navigation Tabs */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 24px;
+      background-color: #0e1422;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .nav-btn {
       background: transparent;
-      width: 100%;
-      text-align: left;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-item:hover,
-    .nav-item.active {
-      background: rgba(90, 79, 243, 0.16);
-      color: var(--text);
-    }
-
-    .nav-item.active {
-      border-left: 3px solid var(--primary);
-    }
-
-    .upgrade-card {
-      background: linear-gradient(160deg, rgba(90, 79, 243, 0.22), rgba(20, 26, 46, 0.95));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .diamond {
-      width: 34px;
-      height: 34px;
-      margin: 0 auto;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #7c6cff, #38bdf8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-    }
-
-    .upgrade-card h4 {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .upgrade-card p {
-      font-size: 12px;
       color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 9px;
-      padding: 10px 14px;
-      font-size: 13.5px;
-      font-weight: 600;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 13px;
+      font-size: 0.95rem;
       font-weight: 500;
-      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .main {
-      padding: 20px 24px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      max-width: 1440px;
-      width: 100%;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .greeting h1 {
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .greeting p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar-pill {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .hero-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 20px;
-      align-items: center;
-    }
-
-    .hero-label {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .hero-balance {
-      font-size: 32px;
-      font-weight: 800;
-      margin: 6px 0 4px;
-      letter-spacing: -0.5px;
-    }
-
-    .hero-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    .hero-sub span {
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .spark-wrap {
-      width: 100%;
-      height: 86px;
-    }
-
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1fr 330px;
-      gap: 20px;
-      align-items: start;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .chart-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .chart-controls-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chip {
-      background: var(--card-2);
-      border: 1px solid var(--border);
+    .nav-btn:hover,
+    .nav-btn.active {
       color: var(--text);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      cursor: pointer;
+      background-color: var(--panel);
+      border-color: var(--panel-border);
     }
 
-    .chip.active {
-      background: rgba(90, 79, 243, 0.25);
-      border-color: var(--primary);
-      color: #fff;
+    /* Main Container */
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
     }
 
-    .live-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: var(--green);
-      font-weight: 600;
-    }
-
-    .live-dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
-
-    .candle-stage {
-      display: grid;
-      grid-template-columns: 38px 1fr 76px;
-      gap: 8px;
-      align-items: stretch;
-      min-height: 290px;
-    }
-
-    .draw-rail {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      color: var(--muted);
-      font-size: 13px;
-      border-right: 1px solid var(--border);
-    }
-
-    .price-axis {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: right;
-      padding: 6px 0;
-    }
-
-    canvas.candle-canvas {
-      width: 100%;
-      height: 290px;
-      display: block;
-      background: #0c101d;
-      border-radius: 10px;
-    }
-
-    .watchlist-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .watchlist-header h3 {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .watch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 8px;
-      border-radius: 10px;
-      border-bottom: 1px solid rgba(35, 43, 71, 0.55);
-      gap: 8px;
-    }
-
-    .watch-row:last-child {
-      border-bottom: none;
-    }
-
-    .watch-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .coin-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--accent-purple);
-    }
-
-    .watch-name {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .watch-sym {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .watch-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .watch-price-box {
-      text-align: right;
-    }
-
-    .watch-price {
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .watch-chg {
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-
-    .btn-view {
-      background: rgba(90, 79, 243, 0.18);
-      color: #a59cff;
-      border: 1px solid rgba(90, 79, 243, 0.45);
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-view:hover {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .quick-actions {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .quick-actions h3 {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .qa-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-    }
-
-    .qa-btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .qa-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .qa-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: rgba(90, 79, 243, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .qa-title {
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .qa-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .detail-overlay {
+    .tab-panel {
       display: none;
-      position: fixed;
-      inset: 0;
-      background: #06080f;
-      z-index: 100;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background-color: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card h2,
+    .card h3,
+    .card h4 {
+      margin-bottom: 12px;
+    }
+
+    .balance-figure {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 4px;
+    }
+
+    /* Form Controls & Buttons */
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      background-color: #0b0f19;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background-color: var(--accent);
+      color: #06101d;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+
+    button.secondary {
+      background-color: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--panel-border);
+    }
+
+    button.secondary:hover {
+      background-color: #283548;
+    }
+
+    button.danger {
+      background-color: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    button.danger:hover {
+      background-color: rgba(248, 113, 113, 0.12);
+    }
+
+    /* Market Search & List */
+    .market-controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    #marketList {
+      display: flex;
       flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
       overflow-y: auto;
     }
 
-    .detail-overlay.open {
+    .market-asset-row {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background-color: #0b0f19;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
     }
 
-    .detail-topbar {
+    .market-asset-row strong {
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    .market-asset-row small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Deposit Box & History */
+    .address-box {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .detail-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-
-    .d-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .d-tab.active {
-      background: #1d2233;
-      color: #fff;
-    }
-
-    .detail-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .trade-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .trade-row {
-      display: flex;
       gap: 10px;
-      flex-wrap: wrap;
+      padding: 12px;
+      background-color: #0b0f19;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      margin: 10px 0 14px;
+      word-break: break-all;
     }
 
-    .trade-row input {
-      flex: 1;
-      min-width: 160px;
-      height: 42px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 0 12px;
-      color: var(--text);
-      font-size: 14px;
+    .deposit-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      background-color: #0b0f19;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      margin-top: 8px;
     }
 
-    .status-banner {
-      display: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      background: rgba(22, 199, 132, 0.15);
-      border: 1px solid rgba(22, 199, 132, 0.4);
-      color: #6ee7b7;
+    .deposit-item small {
+      color: var(--muted);
+      word-break: break-all;
     }
 
-    @media (max-width: 900px) {
-      .layout {
+    #statusMessage {
+      display: block;
+      margin: 10px 0;
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .market-controls {
         grid-template-columns: 1fr;
-      }
-      .sidebar {
-        display: none;
-      }
-      .hero-card {
-        grid-template-columns: 1fr;
-      }
-      .workspace-grid {
-        grid-template-columns: 1fr;
-      }
-      .qa-grid {
-        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <aside class="sidebar">
-      <div>
-        <div class="brand">
-          <div class="brand-logo">N</div>
-          <span>Northstar<span style="color:#6c62ff">.</span></span>
-        </div>
+  <!-- Top Header -->
+  <header>
+    <div class="brand">Northstar</div>
 
-        <nav class="nav-list">
-          <button class="nav-item active" onclick="setActiveNav(this, 'dashboard')">⌂ Dashboard</button>
-          <button class="nav-item" onclick="openDetailView('BTC', 'Trades')">◔ Portfolio</button>
-          <button class="nav-item" onclick="openDetailView('BTC', 'Chart')">▤ Market</button>
-          <button class="nav-item" onclick="openDetailView('BTC', 'Chart')">⇄ Trade</button>
-          <button class="nav-item" onclick="document.getElementById('watchlist-panel').scrollIntoView({behavior:'smooth'})">☆ Watchlist</button>
-          <button class="nav-item" onclick="openDetailView('BTC', 'Notes')">⚙ Settings</button>
-        </nav>
+    <div class="header-controls">
+      <div class="user-meta">
+        <span id="userGreeting">Trader</span> •
+        <span id="userCountryDisplay">United States</span>
       </div>
 
-      <div class="upgrade-card">
-        <div class="diamond">💎</div>
-        <h4>Upgrade to Pro</h4>
-        <p>Unlock advanced stats, alerts and insights</p>
-        <button class="btn-primary" onclick="openDetailView('BTC', 'Risk')">Upgrade</button>
-      </div>
-    </aside>
+      <select id="languageSelect" aria-label="Language" style="width: auto;"></select>
 
-    <main class="main">
-      <div class="topbar">
-        <div class="greeting">
-          <h1 id="hello-heading">Hello, Trader</h1>
-          <p id="sub-greeting">Here's your trading & portfolio overview</p>
-        </div>
-
-        <div class="topbar-actions">
-          <span class="live-dot">LIVE</span>
-          <span id="feed-status-badge" class="chip">CoinGecko + 2s Tick</span>
-          <span id="mode-badge" class="chip">Connecting...</span>
-          <div id="user-initials" class="avatar-pill">NS</div>
-          <button class="btn-ghost" onclick="signOutAll()">Sign out</button>
-        </div>
-      </div>
-
-      <div id="status-banner" class="status-banner"></div>
-
-      <section class="hero-card">
-        <div>
-          <div class="hero-label">Total Portfolio Value</div>
-          <div id="total-portfolio-value" class="hero-balance">$0.00</div>
-          <div class="hero-sub">
-            Cash: <strong id="cash-balance-text">$0.00</strong> · <span id="hero-change-pill">+2.45% today</span>
-          </div>
-        </div>
-
-        <div class="spark-wrap">
-          <svg id="portfolio-spark" viewBox="0 0 600 90" width="100%" height="90" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#7c6cff" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#7c6cff" stop-opacity="0.0" />
-              </linearGradient>
-            </defs>
-            <path d="M0,72 L75,65 L150,68 L225,50 L300,54 L375,34 L450,38 L525,18 L600,10 L600,90 L0,90 Z" fill="url(#sparkGrad)" />
-            <polyline fill="none" stroke="#8b7cff" stroke-width="2.5" points="0,72 75,65 150,68 225,50 300,54 375,34 450,38 525,18 600,10" />
-          </svg>
-        </div>
-      </section>
-
-      <section class="workspace-grid">
-        <div class="panel">
-          <div class="chart-toolbar">
-            <div class="chart-controls-left">
-              <strong id="main-chart-symbol">BTC / USD</strong>
-              <button class="chip active" onclick="setTimeframe(this, '1m')">1m</button>
-              <button class="chip" onclick="setTimeframe(this, '15m')">15m</button>
-              <button class="chip" onclick="setTimeframe(this, '1H')">1H</button>
-              <button class="chip" onclick="toggleIndicator()">Indicators</button>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="chip" onclick="resetChartView()">Reset View</button>
-              <button class="btn-view" onclick="openDetailView(activeSymbol, 'Chart')">Full View</button>
-            </div>
-          </div>
-
-          <div class="candle-stage">
-            <div class="draw-rail">
-              <span>+</span>
-              <span>/</span>
-              <span>≡</span>
-              <span>T</span>
-              <span>⚙</span>
-            </div>
-            <canvas id="main-candle-canvas" class="candle-canvas"></canvas>
-            <div id="main-price-axis" class="price-axis">
-              <span>--</span>
-              <span>--</span>
-              <span>--</span>
-              <span>--</span>
-              <span>--</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="watchlist-panel" class="panel">
-          <div class="watchlist-header">
-            <h3>Watchlist</h3>
-            <span style="font-size:12px; color:var(--muted);">Tap View to inspect</span>
-          </div>
-          <div id="watchlist-rows"></div>
-        </div>
-      </section>
-
-      <section class="quick-actions">
-        <h3>Quick Actions</h3>
-        <div class="qa-grid">
-          <button class="qa-btn" onclick="openDetailView(activeSymbol, 'Chart')">
-            <div class="qa-icon" style="color:var(--green);">+</div>
-            <div>
-              <div class="qa-title">Buy</div>
-              <div class="qa-sub">Buy assets</div>
-            </div>
-          </button>
-
-          <button class="qa-btn" onclick="openDetailView(activeSymbol, 'Chart')">
-            <div class="qa-icon" style="color:var(--red);">↓</div>
-            <div>
-              <div class="qa-title">Sell</div>
-              <div class="qa-sub">Sell position</div>
-            </div>
-          </button>
-
-          <button class="qa-btn" onclick="quickDeposit(500)">
-            <div class="qa-icon" style="color:#8b7cff;">⇩</div>
-            <div>
-              <div class="qa-title">Deposit</div>
-              <div class="qa-sub">Add +$500 funds</div>
-            </div>
-          </button>
-
-          <button class="qa-btn" onclick="openDetailView(activeSymbol, 'Trades')">
-            <div class="qa-icon" style="color:#38bdf8;">⇧</div>
-            <div>
-              <div class="qa-title">Withdraw</div>
-              <div class="qa-sub">View activity</div>
-            </div>
-          </button>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Detail View Modal -->
-  <div id="detail-overlay" class="detail-overlay">
-    <div class="detail-topbar">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button class="btn-ghost" onclick="closeDetailView()">← Back</button>
-        <div>
-          <strong id="detail-title" style="font-size:15px;">BTC · Bitcoin</strong>
-          <div id="detail-sub" style="font-size:11.5px; color:var(--muted);">CoinGecko Live + 2s Ticks</div>
-        </div>
-      </div>
-
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span id="detail-live-price" style="font-weight:700; font-size:14px; color:var(--green);">--</span>
-        <div id="detail-avatar" class="avatar-pill">NS</div>
-      </div>
+      <button type="button" id="signOutBtn" class="danger" data-i18n="signOut">Sign Out</button>
     </div>
+  </header>
 
-    <div class="detail-tabs">
-      <button class="d-tab" data-tab="Overview" onclick="switchDetailTab('Overview')">Overview</button>
-      <button class="d-tab active" data-tab="Chart" onclick="switchDetailTab('Chart')">Chart</button>
-      <button class="d-tab" data-tab="Trades" onclick="switchDetailTab('Trades')">Trades</button>
-      <button class="d-tab" data-tab="Risk" onclick="switchDetailTab('Risk')">Risk</button>
-      <button class="d-tab" data-tab="Notes" onclick="switchDetailTab('Notes')">Notes</button>
-    </div>
+  <!-- Section Navigation -->
+  <nav>
+    <button type="button" class="nav-btn active" data-target="overviewSection" data-auto-translate="true">
+      Overview
+    </button>
+    <button type="button" class="nav-btn" data-target="marketSection" data-auto-translate="true">
+      Markets (56)
+    </button>
+    <button type="button" class="nav-btn" data-target="depositSection" data-auto-translate="true">
+      Deposit
+    </button>
+    <button type="button" class="nav-btn" data-target="settingsSection" data-auto-translate="true">
+      Settings
+    </button>
+  </nav>
 
-    <div class="detail-body">
-      <div id="detail-tab-content">
-        <div class="chart-toolbar">
-          <div class="chart-controls-left">
-            <span class="chip active">1m</span>
-            <span class="chip" onclick="toggleIndicator()">Indicators</span>
-            <span class="chip" onclick="resetChartView()">Reset View</span>
-          </div>
-          <span id="detail-close-readout" style="font-size:12px; color:#38bdf8;"></span>
-        </div>
+  <main>
+    <!-- Global Status Message -->
+    <small id="statusMessage" role="status"></small>
 
-        <div class="candle-stage" style="margin-top:10px;">
-          <div class="draw-rail">
-            <span>+</span><span>/</span><span>≈</span><span>T</span><span>🔒</span><span>🗑</span>
-          </div>
-          <canvas id="detail-candle-canvas" class="candle-canvas" style="height:360px;"></canvas>
-          <div id="detail-price-axis" class="price-axis">
-            <span>--</span><span>--</span><span>--</span><span>--</span><span>--</span>
-          </div>
-        </div>
+    <!-- 1. Overview Section -->
+    <section id="overviewSection" class="tab-panel active">
+      <div class="card">
+        <p data-i18n="cashBalance">Cash Balance</p>
+        <div id="cashBalanceDisplay" class="balance-figure">$10,000.00</div>
       </div>
 
-      <div class="trade-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong id="trade-panel-heading">Trade BTC</strong>
-          <span id="trade-cash-hint" style="font-size:12.5px; color:var(--muted);">Cash: $0.00</span>
+      <div class="card">
+        <h3 data-auto-translate="true">Quick Actions</h3>
+        <p data-auto-translate="true" style="color: var(--muted); margin-bottom: 14px;">
+          Browse 56+ stocks, gold ETFs, and crypto assets or submit a deposit reference.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" onclick="switchDashboardTab('marketSection')" data-auto-translate="true">
+            Explore Markets
+          </button>
+          <button type="button" class="secondary" onclick="switchDashboardTab('depositSection')" data-auto-translate="true">
+            Deposit Funds
+          </button>
         </div>
-        <div class="trade-row">
-          <input type="number" id="trade-usd-input" placeholder="Amount in USD (e.g. 250)" min="1" step="any" />
-          <button class="btn-primary" style="background:var(--green); color:#06110c;" onclick="runTrade('BUY')">Buy</button>
-          <button class="btn-primary" style="background:var(--red);" onclick="runTrade('SELL')">Sell</button>
-        </div>
-        <p id="trade-feedback" style="font-size:13px; color:#a59cff;"></p>
       </div>
-    </div>
-  </div>
+    </section>
 
+    <!-- 2. Markets Section (Search + Category Filter + 56 Assets) -->
+    <section id="marketSection" class="tab-panel">
+      <div class="card">
+        <h3 data-auto-translate="true">Global Markets</h3>
+
+        <div class="market-controls">
+          <input
+            id="marketSearchInput"
+            type="search"
+            placeholder="Search TSLA, GLD, BTC, AAPL..."
+            aria-label="Search market assets"
+          />
+
+          <select id="marketCategorySelect" aria-label="Filter by asset category">
+            <option value="ALL">All Assets</option>
+            <option value="Stocks">Stocks</option>
+            <option value="Gold & ETFs">Gold &amp; ETFs</option>
+            <option value="Crypto">Crypto</option>
+          </select>
+        </div>
+
+        <div id="marketList"></div>
+      </div>
+    </section>
+
+    <!-- 3. Deposit Section (TRON TRC-20 Address + Pending Submission + History) -->
+    <section id="depositSection" class="tab-panel">
+      <div class="card">
+        <h3 data-auto-translate="true">Deposit Funds</h3>
+
+        <p>
+          <strong data-auto-translate="true">Network:</strong>
+          <span id="depositNetworkText">TRON (TRC-20)</span>
+        </p>
+
+        <div class="address-box">
+          <code id="depositAddressText">TN5k1CLsXEgerL463wsxS3rXTyQiE5rHnj</code>
+          <button type="button" id="copyDepositAddressBtn" class="secondary" data-auto-translate="true">
+            Copy Address
+          </button>
+        </div>
+
+        <p style="color: var(--muted); font-size: 0.88rem; margin-bottom: 14px;" data-auto-translate="true">
+          Send only supported assets on the TRON (TRC-20) network. After sending, submit your transaction hash (TXID) below for confirmation.
+        </p>
+
+        <form id="depositSubmitForm">
+          <label for="depositTxHashInput" data-auto-translate="true">Transaction Hash (TXID)</label>
+          <input
+            id="depositTxHashInput"
+            name="txHash"
+            type="text"
+            placeholder="Paste TRON transaction hash"
+            required
+          />
+
+          <label for="depositAmountInput" data-auto-translate="true">Amount (USD)</label>
+          <input
+            id="depositAmountInput"
+            name="amount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            placeholder="100.00"
+            required
+          />
+
+          <button type="submit" style="margin-top: 14px;" data-auto-translate="true">
+            Submit Deposit for Confirmation
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h4 data-auto-translate="true">Recent Deposits</h4>
+        <div id="depositHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- 4. Settings Section (Region & Auto-Language) -->
+    <section id="settingsSection" class="tab-panel">
+      <div class="card">
+        <h3 data-auto-translate="true">Regional &amp; Language Settings</h3>
+
+        <label for="settingsCountrySelect" data-i18n="country">Country / Region</label>
+        <select id="settingsCountrySelect"></select>
+
+        <button type="button" id="saveCountryBtn" style="margin-top: 14px;" data-i18n="saveCountry">
+          Save Country
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Your Northstar Application Logic -->
+  <script src="app.js"></script>
+
+  <!-- Tab Switching & Live Market Filter Wiring -->
   <script>
-    const SUPABASE_URL = "https://tdulyjlmfggbnuxiiuli.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_I9tt9U6hYf-vJVwFXICyBw_xJyMgAj3";
-    const COINGECKO_DEMO_KEY = ""; // Optional: paste free CoinGecko Demo API key if you have one
-    const DEMO_KEY = "northstar_demo_user";
-
-    const sb = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
-
-    const ASSETS = [
-      { id: "bitcoin", symbol: "BTC", name: "Bitcoin", price: 94250.00, change: 2.45 },
-      { id: "ethereum", symbol: "ETH", name: "Ethereum", price: 3420.50, change: -1.40 },
-      { id: "binancecoin", symbol: "BNB", name: "Binance", price: 685.20, change: 1.70 },
-      { id: "solana", symbol: "SOL", name: "Solana", price: 218.40, change: -3.30 },
-      { id: "ripple", symbol: "XRP", name: "Ripple", price: 2.42, change: 4.10 }
-    ];
-
-    const candleCache = {};
-    let activeSymbol = "BTC";
-    let activeDetailTab = "Chart";
-    let showMA = false;
-    let sessionState = null;
-    let liveTickerId = null;
-    let marketSyncId = null;
-
-    function fmtMoney(n) {
-      const val = Number(n || 0);
-      if (val > 0 && val < 1) {
-        return "$" + val.toLocaleString("en-US", {
-          minimumFractionDigits: 4,
-          maximumFractionDigits: 4
-        });
-      }
-      return "$" + val.toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function showBanner(msg) {
-      const b = document.getElementById("status-banner");
-      if (!b) return;
-      b.textContent = msg;
-      b.style.display = "block";
-      setTimeout(() => { b.style.display = "none"; }, 3500);
-    }
-
-    function setActiveNav(btn, _section) {
-      document.querySelectorAll(".nav-item").forEach((el) => el.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
-
-    function setTimeframe(btn, _tf) {
-      btn.parentElement.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderAllCharts();
-    }
-
-    function toggleIndicator() {
-      showMA = !showMA;
-      renderAllCharts();
-    }
-
-    function resetChartView() {
-      showMA = false;
-      renderAllCharts();
-    }
-
-    function buildCandles(basePrice, count = 16) {
-      const candles = [];
-      let prevClose = basePrice * 0.996;
-      for (let i = 0; i < count; i++) {
-        const wave = Math.sin(i * 0.85 + basePrice) * (basePrice * 0.0025);
-        const open = prevClose;
-        const close = open + wave + ((i % 3 === 0 ? 1 : -1) * basePrice * 0.0012);
-        const high = Math.max(open, close) + basePrice * 0.0016;
-        const low = Math.min(open, close) - basePrice * 0.0016;
-        candles.push({ open, close, high, low });
-        prevClose = close;
-      }
-      return candles;
-    }
-
-    function getSeriesForSymbol(symbol) {
-      const asset = ASSETS.find((a) => a.symbol === symbol) || ASSETS[0];
-      if (!candleCache[symbol]) {
-        candleCache[symbol] = buildCandles(asset.price, 16);
-      }
-      return candleCache[symbol];
-    }
-
-    function tickLiveCandles() {
-      ASSETS.forEach((asset) => {
-        const series = getSeriesForSymbol(asset.symbol);
-        const last = series[series.length - 1];
-        const driftPct = (Math.random() - 0.48) * 0.0022;
-        const nextPrice = Math.max(0.0001, last.close * (1 + driftPct));
-
-        asset.price = nextPrice;
-        last.close = nextPrice;
-        if (nextPrice > last.high) last.high = nextPrice;
-        if (nextPrice < last.low) last.low = nextPrice;
+    function switchDashboardTab(targetId) {
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === targetId);
       });
 
-      renderWatchlist();
-      renderAllCharts();
-      if (sessionState) renderProfileUI();
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === targetId);
+      });
 
-      const activeAsset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
-      const livePriceEl = document.getElementById("detail-live-price");
-      if (livePriceEl) livePriceEl.textContent = fmtMoney(activeAsset.price);
+      if (targetId === "marketSection" && typeof renderMarketAssets === "function") {
+        const query = document.getElementById("marketSearchInput")?.value || "";
+        const category = document.getElementById("marketCategorySelect")?.value || "ALL";
+        renderMarketAssets("marketList", query, category);
+      }
     }
 
-    async function fetchLiveMarketPrices() {
-      const ids = ASSETS.map((a) => a.id).join(",");
-      let url = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true`;
-      if (COINGECKO_DEMO_KEY) {
-        url += `&x_cg_demo_api_key=${encodeURIComponent(COINGECKO_DEMO_KEY)}`;
-      }
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchDashboardTab(btn.dataset.target));
+      });
 
-      const badge = document.getElementById("feed-status-badge");
+      const searchInput = document.getElementById("marketSearchInput");
+      const categorySelect = document.getElementById("marketCategorySelect");
 
-      try {
-        const res = await fetch(url);
-        if (!res.ok) {
-          if (badge) badge.textContent = "2s Tick (Rate Limited)";
-          return;
+      const handleMarketFilter = () => {
+        if (typeof renderMarketAssets === "function") {
+          renderMarketAssets(
+            "marketList",
+            searchInput?.value || "",
+            categorySelect?.value || "ALL"
+          );
         }
-        const json = await res.json();
-        let updatedAny = false;
+      };
 
-        ASSETS.forEach((asset) => {
-          const item = json[asset.id];
-          if (!item || typeof item.usd !== "number") return;
-          updatedAny = true;
-          asset.price = item.usd;
-          if (typeof item.usd_24h_change === "number") {
-            asset.change = Number(item.usd_24h_change.toFixed(2));
-          }
-
-          if (!candleCache[asset.symbol]) {
-            candleCache[asset.symbol] = buildCandles(asset.price, 16);
-          } else {
-            const series = candleCache[asset.symbol];
-            const last = series[series.length - 1];
-            last.close = asset.price;
-            if (asset.price > last.high) last.high = asset.price;
-            if (asset.price < last.low) last.low = asset.price;
-          }
-        });
-
-        if (updatedAny && badge) {
-          badge.textContent = "CoinGecko Live + 2s Tick";
-        }
-
-        renderWatchlist();
-        renderAllCharts();
-        if (sessionState) renderProfileUI();
-      } catch (_err) {
-        if (badge) badge.textContent = "2s Tick (Offline Fallback)";
-      }
-    }
-
-    function startLiveFeed() {
-      if (liveTickerId) clearInterval(liveTickerId);
-      if (marketSyncId) clearInterval(marketSyncId);
-
-      fetchLiveMarketPrices();
-      liveTickerId = setInterval(tickLiveCandles, 2000);
-      marketSyncId = setInterval(fetchLiveMarketPrices, 45000);
-    }
-
-    function drawCandlesticks(canvasId, axisId, symbol) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
-
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-      const w = canvas.width / dpr;
-      const h = canvas.height / dpr;
-
-      ctx.clearRect(0, 0, w, h);
-
-      ctx.strokeStyle = "rgba(143, 155, 183, 0.09)";
-      ctx.lineWidth = 1;
-      for (let g = 1; g < 5; g++) {
-        const y = (h / 5) * g;
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      const candles = getSeriesForSymbol(symbol);
-      const minP = Math.min(...candles.map((c) => c.low));
-      const maxP = Math.max(...candles.map((c) => c.high));
-      const span = Math.max(0.0001, maxP - minP);
-
-      const padY = 18;
-      const toY = (p) => padY + (1 - (p - minP) / span) * (h - padY * 2);
-
-      const stepX = w / candles.length;
-      const bodyW = Math.max(6, stepX * 0.52);
-
-      candles.forEach((c, idx) => {
-        const cx = idx * stepX + stepX / 2;
-        const isBull = c.close >= c.open;
-        const color = isBull ? "#16c784" : "#ea3943";
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(cx, toY(c.high));
-        ctx.lineTo(cx, toY(c.low));
-        ctx.stroke();
-
-        const yOpen = toY(c.open);
-        const yClose = toY(c.close);
-        const top = Math.min(yOpen, yClose);
-        const height = Math.max(3, Math.abs(yClose - yOpen));
-        ctx.fillStyle = color;
-        ctx.fillRect(cx - bodyW / 2, top, bodyW, height);
-      });
-
-      if (showMA) {
-        ctx.strokeStyle = "#8b7cff";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        candles.forEach((c, idx) => {
-          const cx = idx * stepX + stepX / 2;
-          const cy = toY((c.open + c.close) / 2);
-          if (idx === 0) ctx.moveTo(cx, cy);
-          else ctx.lineTo(cx, cy);
-        });
-        ctx.stroke();
-      }
-
-      const axisEl = document.getElementById(axisId);
-      if (axisEl) {
-        const labels = [4, 3, 2, 1, 0].map((k) => {
-          const val = minP + (span / 4) * k;
-          return val >= 100 ? val.toFixed(2) : val.toFixed(4);
-        });
-        axisEl.innerHTML = labels.map((l) => `<span>${l}</span>`).join("");
-      }
-
-      const last = candles[candles.length - 1];
-      const closeReadout = document.getElementById("detail-close-readout");
-      if (closeReadout) {
-        closeReadout.textContent = `${symbol} close: ${fmtMoney(last.close)}`;
-      }
-    }
-
-    function renderAllCharts() {
-      document.getElementById("main-chart-symbol").textContent = `${activeSymbol} / USD`;
-      drawCandlesticks("main-candle-canvas", "main-price-axis", activeSymbol);
-      if (document.getElementById("detail-overlay").classList.contains("open")) {
-        drawCandlesticks("detail-candle-canvas", "detail-price-axis", activeSymbol);
-      }
-    }
-
-    function renderWatchlist() {
-      const container = document.getElementById("watchlist-rows");
-      container.innerHTML = ASSETS.map((a) => {
-        const pos = a.change >= 0;
-        return `
-          <div class="watch-row">
-            <div class="watch-meta" onclick="selectAsset('${a.symbol}')">
-              <div class="coin-badge">${a.symbol[0]}</div>
-              <div>
-                <div class="watch-name">${a.name}</div>
-                <div class="watch-sym">${a.symbol}</div>
-              </div>
-            </div>
-            <div class="watch-right">
-              <div class="watch-price-box">
-                <div class="watch-price">${fmtMoney(a.price)}</div>
-                <div class="watch-chg ${pos ? "pos" : "neg"}">${pos ? "+" : ""}${a.change}%</div>
-              </div>
-              <button class="btn-view" onclick="openDetailView('${a.symbol}', 'Chart')">View</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function selectAsset(symbol) {
-      activeSymbol = symbol;
-      renderAllCharts();
-    }
-
-    function openDetailView(symbol, tab = "Chart") {
-      activeSymbol = symbol || activeSymbol;
-      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
-      document.getElementById("detail-title").textContent = `${asset.symbol} · ${asset.name}`;
-      document.getElementById("detail-live-price").textContent = fmtMoney(asset.price);
-      document.getElementById("trade-panel-heading").textContent = `Trade ${asset.symbol} (${asset.name})`;
-      document.getElementById("detail-overlay").classList.add("open");
-      switchDetailTab(tab);
-    }
-
-    function closeDetailView() {
-      document.getElementById("detail-overlay").classList.remove("open");
-    }
-
-    function switchDetailTab(tabName) {
-      activeDetailTab = tabName;
-      document.querySelectorAll(".d-tab").forEach((t) => {
-        t.classList.toggle("active", t.dataset.tab === tabName);
-      });
-
-      const content = document.getElementById("detail-tab-content");
-      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
-      const profile = sessionState?.profile || {};
-      const holdings = profile.holdings || {};
-      const txs = Array.isArray(profile.transactions) ? profile.transactions : [];
-
-      if (tabName === "Chart") {
-        content.innerHTML = `
-          <div class="chart-toolbar">
-            <div class="chart-controls-left">
-              <span class="chip active">1m</span>
-              <span class="chip" onclick="toggleIndicator()">Indicators</span>
-              <span class="chip" onclick="resetChartView()">Reset View</span>
-            </div>
-            <span id="detail-close-readout" style="font-size:12px; color:#38bdf8;">${asset.symbol} close: ${fmtMoney(asset.price)}</span>
-          </div>
-          <div class="candle-stage" style="margin-top:10px;">
-            <div class="draw-rail">
-              <span>+</span><span>/</span><span>≈</span><span>T</span><span>🔒</span><span>🗑</span>
-            </div>
-            <canvas id="detail-candle-canvas" class="candle-canvas" style="height:350px;"></canvas>
-            <div id="detail-price-axis" class="price-axis"></div>
-          </div>
-        `;
-        setTimeout(() => drawCandlesticks("detail-candle-canvas", "detail-price-axis", activeSymbol), 20);
-      } else if (tabName === "Overview") {
-        content.innerHTML = `
-          <div class="panel">
-            <h3>${asset.name} (${asset.symbol}) Market Overview</h3>
-            <p style="color:var(--muted); font-size:14px;">Spot Price: <strong style="color:#fff;">${fmtMoney(asset.price)}</strong> · 24h Change: <strong class="${asset.change >= 0 ? "pos" : "neg"}">${asset.change >= 0 ? "+" : ""}${asset.change}%</strong></p>
-            <p style="color:var(--muted); font-size:13px;">Your ${asset.symbol} balance: <strong style="color:#fff;">${Number(holdings[asset.symbol] || 0).toFixed(6)} ${asset.symbol}</strong></p>
-          </div>
-        `;
-      } else if (tabName === "Trades") {
-        content.innerHTML = `
-          <div class="panel">
-            <h3>Recent Account Activity</h3>
-            ${txs.length ? txs.slice().reverse().slice(0, 8).map((tx) => `
-              <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
-                <span><strong>${tx.type}</strong> ${tx.asset}</span>
-                <span>${fmtMoney(tx.amount)}</span>
-              </div>
-            `).join("") : `<p style="color:var(--muted); font-size:13px;">No trades or deposits recorded yet.</p>`}
-          </div>
-        `;
-      } else if (tabName === "Risk") {
-        content.innerHTML = `
-          <div class="panel">
-            <h3>Risk & Position Summary</h3>
-            <p style="color:var(--muted); font-size:13.5px; line-height:1.5;">Available Cash: <strong style="color:#fff;">${fmtMoney(profile.cash_balance || 0)}</strong>. Always size positions within your available cash balance—digital assets and equities carry market volatility.</p>
-          </div>
-        `;
-      } else if (tabName === "Notes") {
-        content.innerHTML = `
-          <div class="panel">
-            <h3>Account & Session Info</h3>
-            <p style="color:var(--muted); font-size:13px;">Signed in as: <strong style="color:#fff;">${profile.email || "Trader"}</strong> (${sessionState?.mode === "demo" ? "Demo Mode" : "Supabase Live"})</p>
-          </div>
-        `;
-      }
-    }
-
-    async function loadSession() {
-      const demoRaw = localStorage.getItem(DEMO_KEY);
-      if (demoRaw) {
-        try {
-          sessionState = { mode: "demo", profile: JSON.parse(demoRaw) };
-          return sessionState;
-        } catch {}
-      }
-
-      if (sb) {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session && session.user) {
-          let profile = {
-            id: session.user.id,
-            email: session.user.email,
-            full_name: session.user.user_metadata?.full_name || session.user.email.split("@")[0],
-            cash_balance: 0,
-            holdings: {},
-            transactions: []
-          };
-
-          const { data: row } = await sb
-            .from("profiles")
-            .select("*")
-            .eq("id", session.user.id)
-            .maybeSingle();
-
-          if (row) {
-            profile = row;
-          } else {
-            await sb.from("profiles").upsert(profile);
-          }
-
-          sessionState = { mode: "supabase", user: session.user, profile };
-          return sessionState;
-        }
-      }
-
-      window.location.href = "index.html";
-      return null;
-    }
-
-    async function saveProfile() {
-      if (!sessionState) return;
-      if (sessionState.mode === "demo") {
-        localStorage.setItem(DEMO_KEY, JSON.stringify(sessionState.profile));
-      } else if (sb && sessionState.user) {
-        await sb.from("profiles").update({
-          cash_balance: sessionState.profile.cash_balance,
-          holdings: sessionState.profile.holdings,
-          transactions: sessionState.profile.transactions
-        }).eq("id", sessionState.user.id);
-      }
-      renderProfileUI();
-    }
-
-    function renderProfileUI() {
-      if (!sessionState) return;
-      const p = sessionState.profile;
-      const cash = Number(p.cash_balance || 0);
-      const holdings = p.holdings || {};
-      let holdingsUsd = 0;
-
-      for (const [sym, qty] of Object.entries(holdings)) {
-        const found = ASSETS.find((a) => a.symbol === sym);
-        if (found && Number(qty) > 0) holdingsUsd += Number(qty) * found.price;
-      }
-
-      const name = p.full_name || p.email || "Trader";
-      const initials = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase() || "NS";
-
-      document.getElementById("hello-heading").textContent = `Hello, ${name}`;
-      document.getElementById("total-portfolio-value").textContent = fmtMoney(cash + holdingsUsd);
-      document.getElementById("cash-balance-text").textContent = fmtMoney(cash);
-      document.getElementById("trade-cash-hint").textContent = `Cash: ${fmtMoney(cash)}`;
-      document.getElementById("mode-badge").textContent = sessionState.mode === "demo" ? "Demo Account" : "Live Supabase";
-      document.getElementById("user-initials").textContent = initials;
-      document.getElementById("detail-avatar").textContent = initials;
-    }
-
-    async function quickDeposit(amount) {
-      if (!sessionState) return;
-      sessionState.profile.cash_balance = Number(sessionState.profile.cash_balance || 0) + amount;
-      sessionState.profile.transactions = sessionState.profile.transactions || [];
-      sessionState.profile.transactions.push({
-        id: "TX-" + Date.now(),
-        type: "DEPOSIT",
-        asset: "USD",
-        amount,
-        date: new Date().toISOString()
-      });
-      await saveProfile();
-      showBanner(`Deposited ${fmtMoney(amount)} to your cash balance.`);
-    }
-
-    async function runTrade(side) {
-      const feedback = document.getElementById("trade-feedback");
-      const amount = Number(document.getElementById("trade-usd-input").value);
-      const asset = ASSETS.find((a) => a.symbol === activeSymbol) || ASSETS[0];
-
-      if (!amount || amount <= 0) {
-        feedback.textContent = "Enter a valid USD amount first.";
-        return;
-      }
-
-      sessionState.profile.holdings = sessionState.profile.holdings || {};
-      sessionState.profile.transactions = sessionState.profile.transactions || [];
-      const qty = amount / asset.price;
-      const cash = Number(sessionState.profile.cash_balance || 0);
-      const owned = Number(sessionState.profile.holdings[asset.symbol] || 0);
-
-      if (side === "BUY") {
-        if (cash < amount) {
-          feedback.textContent = "Insufficient cash balance. Use Deposit to add funds.";
-          return;
-        }
-        sessionState.profile.cash_balance = cash - amount;
-        sessionState.profile.holdings[asset.symbol] = owned + qty;
-      } else {
-        if (owned < qty) {
-          feedback.textContent = `Not enough ${asset.symbol} balance to sell.`;
-          return;
-        }
-        sessionState.profile.holdings[asset.symbol] = owned - qty;
-        sessionState.profile.cash_balance = cash + amount;
-      }
-
-      sessionState.profile.transactions.push({
-        id: "TX-" + Date.now(),
-        type: side,
-        asset: asset.symbol,
-        quantity: Number(qty.toFixed(6)),
-        amount,
-        date: new Date().toISOString()
-      });
-
-      document.getElementById("trade-usd-input").value = "";
-      feedback.textContent = `${side} ${qty.toFixed(6)} ${asset.symbol} (${fmtMoney(amount)}) completed.`;
-      await saveProfile();
-    }
-
-    async function signOutAll() {
-      localStorage.removeItem(DEMO_KEY);
-      if (sb) {
-        try { await sb.auth.signOut(); } catch {}
-      }
-      window.location.href = "index.html";
-    }
-
-    window.addEventListener("resize", renderAllCharts);
-
-    document.addEventListener("DOMContentLoaded", async () => {
-      renderWatchlist();
-      renderAllCharts();
-      startLiveFeed();
-      const st = await loadSession();
-      if (st) {
-        renderProfileUI();
-      }
+      if (searchInput) searchInput.addEventListener("input", handleMarketFilter);
+      if (categorySelect) categorySelect.addEventListener("change", handleMarketFilter);
     });
   </script>
 </body>
