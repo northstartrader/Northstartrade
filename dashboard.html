@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar" aria-label="App navigation"></nav>
+  <main class="main">
+    <div class="topbar">
+      <h1>Trading Terminal</h1>
+      <div class="acct-pill" id="topbarUser"></div>
+    </div>
+    <div class="kpi-grid" id="kpis"></div>
+    <div class="dash-grid">
+      <div style="display:grid;gap:16px;min-width:0">
+        <section class="panel">
+          <div class="chart-head">
+            <select id="symSelect" aria-label="Symbol" style="background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px">
+              <option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>XAUUSD</option><option>BTCUSD</option><option>US30</option><option>NAS100</option><option>USOIL</option>
+            </select>
+            <span class="big" id="chartPx">—</span><span class="chg" id="chartChg"></span>
+            <span id="chartSym" class="tag"></span>
+            <div class="tf-btns">
+              <button data-bars="60">1H</button><button class="on" data-bars="120">4H</button><button data-bars="240">1D</button>
+            </div>
+          </div>
+          <canvas id="chart" height="320" aria-label="Price chart"></canvas>
+        </section>
+        <section class="panel">
+          <h3>Open positions</h3>
+          <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>Open</th><th>P/L</th><th></th></tr></thead><tbody id="openBody"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <h3>Order history</h3>
+          <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>P/L</th><th>Closed</th></tr></thead><tbody id="histBody"></tbody></table></div>
+        </section>
+      </div>
+      <div style="display:grid;gap:16px">
+        <section class="panel">
+          <h3>New order</h3>
+          <div class="trade-form">
+            <select id="orderSym" aria-label="Order symbol"></select>
+            <div class="seg">
+              <button type="button" class="on" data-side="buy">BUY</button>
+              <button type="button" data-side="sell">SELL</button>
+            </div>
+            <div class="row">
+              <div class="field" style="margin:0"><label for="orderLots">Volume (lots)</label><input id="orderLots" type="number" min="0.01" max="100" step="0.01" value="0.10"></div>
+              <div class="field" style="margin:0"><label>Market price</label><input value="" id="orderPx" disabled></div>
+            </div>
+            <button class="btn btn-gold btn-block" id="placeOrder" type="button">Place market order</button>
+            <p class="hint" id="orderNote">Market execution · demo fill at last price.</p>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>Market watch</h3>
+          <table class="watch-table"><thead><tr><th>Symbol</th><th>Bid</th><th>Chg</th><th></th></tr></thead><tbody id="watchBody"></tbody></table>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>initDashboard();</script>
+</body>
+</html>

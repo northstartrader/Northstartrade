@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account settings — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar"><h1>Settings</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="dash-grid">
+      <section class="panel">
+        <h3>Profile & security</h3>
+        <div class="trade-form">
+          <div class="field"><label>Account ID</label><input id="setUser" disabled></div>
+          <div class="field"><label for="setEmail">Email</label><input id="setEmail" placeholder="you@example.com"></div>
+          <div class="field"><label for="setLeverage">Leverage</label><select id="setLeverage"><option>1:50</option><option>1:100</option><option selected>1:200</option><option>1:500</option></select></div>
+          <button class="btn btn-gold" id="saveBtn" type="button">Save changes</button>
+          <p class="hint" id="saveNote"></p>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Security posture</h3>
+        <p class="small">Two-factor authentication: <b style="color:var(--green)">enabled (mandatory)</b><br>Device binding: <b style="color:var(--green)">active</b><br>Session timeout: <b>12 hours</b><br>Lockout policy: <b>5 attempts → 5 min lock</b></p>
+        <button class="btn btn-ghost" id="resetBtn" type="button" style="margin-top:14px">Reset demo data</button>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+(function(){
+  buildChrome('settings.html'); if(!getSession())return;
+  $('#setUser').value=getSession().user.toUpperCase();
+  $('#saveBtn').addEventListener('click',()=>{$('#saveNote').textContent='Profile saved (demo only, not persisted across devices).';$('#saveNote').style.color='var(--green)';});
+  $('#resetBtn').addEventListener('click',()=>{
+    ['nst_trades','nst_fund','nst_tx','nst_users','nst_lock'].forEach(k=>localStorage.removeItem(k));
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>

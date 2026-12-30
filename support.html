@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b942"/><stop offset="1" stop-color="#d98e04"/></linearGradient></defs><path d="M16 2 L28 28 L16 22 L4 28 Z" fill="url(#g)"/></svg><span>NorthStar<b>Trade</b></span></a>
+    <nav class="main-nav"><a href="index.html">Home</a><a href="market.html">Markets</a><a href="activity.html">Economic Calendar</a><a href="support.html" class="active">Support</a></nav>
+    <div class="header-actions"><a class="btn btn-gold" href="login.html">Log in</a></div>
+  </div>
+</header>
+<section class="page container">
+  <h1>Support</h1>
+  <p class="small">Available 24/5 during global trading sessions.</p>
+  <div class="support-grid" style="margin-top:26px">
+    <div>
+      <h3>Frequently asked questions</h3>
+      <details class="faq" open><summary>How do I secure my account?</summary><p>Enable two-factor authentication (mandatory here), use a unique 10+ character password, and only trust devices you control. Sessions auto-expire after 12 hours.</p></details>
+      <details class="faq"><summary>What are your spreads and commissions?</summary><p>Standard accounts: from 1.2 pips, no commission. Raw ECN: from 0.0 pips plus $3.50 per lot per side.</p></details>
+      <details class="faq"><summary>How fast are withdrawals?</summary><p>Withdrawal requests are processed within one business day, returned to the original funding source.</p></details>
+      <details class="faq"><summary>Is trading risky?</summary><p>Yes. Leveraged products can magnify losses as well as gains. Never trade funds you cannot afford to lose.</p></details>
+    </div>
+    <aside class="card" style="padding:22px">
+      <h3>Contact us</h3>
+      <div class="field"><label for="supName">Name</label><input id="supName"></div>
+      <div class="field"><label for="supEmail">Email</label><input id="supEmail" type="email"></div>
+      <div class="field"><label for="supMsg">Message</label><input id="supMsg"></div>
+      <button class="btn btn-gold btn-block" id="supBtn" type="button">Send message</button>
+      <p class="hint" id="supNote"></p>
+      <hr style="border-color:var(--border);margin:16px 0">
+      <p class="small">Email: support@northstartrade.example<br>Live chat: available in-terminal 24/5<br>Risk warning: 74–89% of retail investor accounts lose money when trading CFDs.</p>
+    </aside>
+  </div>
+</section>
+<footer class="site-footer"><div class="container small copyright">© 2026 NorthStarTrade Ltd. Demo platform.</div></footer>
+<script src="app.js"></script>
+<script>
+document.getElementById('supBtn').addEventListener('click',()=>{
+  if(!document.getElementById('supEmail').value.includes('@')){document.getElementById('supNote').textContent='Enter a valid email.';document.getElementById('supNote').style.color='var(--red)';return;}
+  document.getElementById('supNote').textContent='Message queued — our team replies within 4 business hours.';
+  document.getElementById('supNote').style.color='var(--green)';
+});
+</script>
+</body>
+</html>

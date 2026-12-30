@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar"><h1>Portfolio</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="kpi-grid" id="portKpis"></div>
+    <section class="panel"><h3>Equity curve (session)</h3><canvas id="eqChart" height="260"></canvas></section>
+    <section class="panel" style="margin-top:16px"><h3>Trade history</h3>
+      <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>Open</th><th>P/L</th><th>Closed</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+(function(){
+  buildChrome('portfolio.html'); if(!getSession())return;
+  const fund=getFund(),trades=getTrades(),closed=trades.filter(t=>t.closed);
+  const pnl=closed.reduce((a,t)=>a+t.pnl,0),wins=closed.filter(t=>t.pnl>0).length;
+  $('#portKpis').innerHTML=[
+    ['Balance','$'+fmt(fund.balance,2)],['Realized P/L',(pnl>=0?'+$':'-$')+fmt(Math.abs(pnl),2)],
+    ['Win rate',closed.length?Math.round(wins/closed.length*100)+'%':'—'],['Trades',String(closed.length)]
+  ].map(([l,v])=>`<div class="kpi"><span>${l}</span><strong>${v}</strong></div>`).join('');
+  $('#histBody').innerHTML=closed.length?closed.slice().reverse().map(t=>`<tr><td class="sym">${t.sym}</td><td><span class="tag ${t.side}">${t.side.toUpperCase()}</span></td><td>${t.lots.toFixed(2)}</td><td>${fmt(t.open,4)}</td><td class="${t.pnl>=0?'up':'down'}">${t.pnl>=0?'+':''}${fmt(t.pnl,2)}</td><td class="small">${new Date(t.closedAt).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="6" class="small" style="text-align:center;padding:22px">No closed trades yet.</td></tr>';
+  /* equity curve */
+  let eq=10000;const pts=[eq];closed.forEach(t=>{eq+=t.pnl;pts.push(eq)});
+  const cv=$('#eqChart'),w=cv.clientWidth||600,h=260;cv.width=w*devicePixelRatio;cv.height=h*devicePixelRatio;
+  const ctx=cv.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);
+  const lo=Math.min(...pts),hi=Math.max(...pts),pad=(hi-lo)*0.1||1;
+  const y=v=>h-16-((v-lo+pad)/(hi-lo+2*pad))*(h-32),x=i=>pts.length>1?i*(w/(pts.length-1)):w/2;
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle='rgba(34,48,77,.6)';
+  for(let i=0;i<=4;i++){const yy=y(lo+(hi-lo)*i/4);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+  ctx.strokeStyle='#f5b942';ctx.lineWidth=2;ctx.beginPath();
+  pts.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();ctx.lineWidth=1;
+})();
+</script>
+</body>
+</html>

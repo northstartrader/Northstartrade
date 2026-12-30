@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Login — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="auth-wrap">
+  <aside class="auth-side">
+    <div>
+      <a href="index.html" class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b942"/><stop offset="1" stop-color="#d98e04"/></linearGradient></defs>
+          <path d="M16 2 L28 28 L16 22 L4 28 Z" fill="url(#g)"/>
+        </svg><span>NorthStar<b>Trade</b></span>
+      </a>
+      <ul>
+        <li>Strict session controls — device binding &amp; 2FA</li>
+        <li>Automatic lockout after repeated failed attempts</li>
+        <li>Segregated client funds, negative balance protection</li>
+        <li>AES-256 encrypted credentials, audited infrastructure</li>
+      </ul>
+    </div>
+    <p class="small">NorthStarTrade Ltd — demo platform for illustration purposes. Trading leveraged products carries risk.</p>
+  </aside>
+
+  <section class="auth-form-col">
+    <div class="auth-card">
+      <h1 id="authTitle">Secure login</h1>
+      <p class="sub" id="authSub">Authenticate with your credentials to access the trading terminal.</p>
+      <div class="err" id="errBox"></div>
+      <div class="notice" id="demoNotice">Demo environment: <b>demo / demo1234</b> plus any 6-digit code works.</div>
+      <div class="steps" id="steps"><i class="on"></i><i></i><i></i></div>
+
+      <!-- Step 1: credentials -->
+      <form id="step1" novalidate>
+        <div class="field">
+          <label for="loginId">Account ID / email</label>
+          <input id="loginId" name="loginId" autocomplete="username" required placeholder="e.g. NST-100482 or you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimum 8 characters">
+          <p class="hint">Passwords are case-sensitive.</p>
+        </div>
+        <label class="check"><input type="checkbox" id="trustDevice"> Trust this device for 30 days</label>
+        <button class="btn btn-gold btn-block" type="submit">Continue securely</button>
+        <p class="link-muted" style="text-align:center;margin-top:16px">No account? <a href="login.html?mode=register">Open a live account</a> · <a href="#" id="forgotLink">Forgot password</a></p>
+      </form>
+
+      <!-- Step 2: 2FA -->
+      <form id="step2" style="display:none" novalidate>
+        <p class="small" style="margin-bottom:6px">Two-factor authentication is <b>mandatory</b> on this account.</p>
+        <p class="small">Enter the 6-digit code from your authenticator app. <span id="otpMask"></span></p>
+        <div class="otp-inputs" id="otpRow"></div>
+        <button class="btn btn-gold btn-block" type="submit" id="otpBtn">Verify &amp; sign in</button>
+        <p class="link-muted" style="text-align:center;margin-top:14px"><a href="#" id="backTo1">← Use a different account</a></p>
+      </form>
+
+      <!-- Step 3: session review -->
+      <div id="step3" style="display:none">
+        <div class="panel">
+          <h3>Session review</h3>
+          <p class="small" id="sessionInfo"></p>
+          <label class="check"><input type="checkbox" id="ackRisk"> I understand the risks of trading leveraged products.</label>
+          <button class="btn btn-gold btn-block" id="enterBtn" disabled>Enter trading terminal</button>
+        </div>
+      </div>
+
+      <!-- Register -->
+      <form id="regForm" style="display:none" novalidate>
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="regPass">Create password</label>
+          <input id="regPass" type="password" required minlength="10" placeholder="Minimum 10 characters">
+          <div class="meter"><i id="pwMeter"></i></div>
+          <p class="hint" id="pwHint">Use 10+ chars with upper, lower, number and symbol.</p>
+        </div>
+        <div class="field">
+          <label for="regConfirm">Confirm password</label>
+          <input id="regConfirm" type="password" required>
+        </div>
+        <label class="check"><input type="checkbox" id="regTerms"> I accept the terms, risk disclosure and privacy policy.</label>
+        <button class="btn btn-gold btn-block" type="submit">Create demo account</button>
+        <p class="link-muted" style="text-align:center;margin-top:16px">Have an account? <a href="login.html">Sign in</a></p>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="auth.js"></script>
+</body>
+</html>

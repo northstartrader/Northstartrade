@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Withdraw funds — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar"><h1>Withdraw</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="dash-grid">
+      <section class="panel">
+        <h3>Withdraw funds</h3>
+        <div class="notice">Withdrawals are returned to the original funding source. Processing: within one business day.</div>
+        <div class="trade-form">
+          <div class="field"><label for="wdAmount">Amount (USD)</label><input id="wdAmount" type="number" min="20" step="1" value="500"><p class="hint" id="wdAvail">Available: —</p></div>
+          <div class="field"><label for="wdMethod">Destination</label><select id="wdMethod"><option>Bank wire (same account only)</option><option>Visa / Mastercard</option><option>Skrill / Neteller</option><option>USDT TRC-20</option></select></div>
+          <button class="btn btn-gold btn-block" id="wdBtn" type="button">Request withdrawal</button>
+          <p class="hint" id="wdNote"></p>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Recent transactions</h3>
+        <table class="watch-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th></tr></thead><tbody id="txBody"></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+(function(){
+  buildChrome('withdrawal.html'); if(!getSession())return;
+  const txs=JSON.parse(localStorage.getItem('nst_tx')||'[]');
+  function renderTx(){$('#txBody').innerHTML=txs.length?txs.slice().reverse().map(t=>`<tr><td class="small">${new Date(t.ts).toLocaleDateString()}</td><td class="${t.type==='deposit'?'up':'down'}">${t.type}</td><td>${t.type==='deposit'?'+':'-'}$${fmt(Math.abs(t.amt),2)}</td></tr>`).join(''):'<tr><td colspan="3" class="small" style="text-align:center;padding:20px">No transactions yet.</td></tr>';}
+  function updAvail(){$('#wdAvail').textContent='Available: $'+fmt(getFund().balance,2);}
+  updAvail();renderTx();
+  $('#wdBtn').addEventListener('click',()=>{
+    const a=parseFloat($('#wdAmount').value),f=getFund();
+    if(!(a>=20))return alert('Minimum withdrawal is $20.');
+    if(a>f.balance)return alert('Insufficient balance.');
+    f.balance-=a;f.equity-=a;saveFund(f);
+    txs.push({ts:Date.now(),type:'withdrawal',amt:a});localStorage.setItem('nst_tx',JSON.stringify(txs));
+    $('#wdNote').textContent='Withdrawal of $'+fmt(a,2)+' requested (demo) — processing within one business day.';$('#wdNote').style.color='var(--gold)';
+    buildChrome('withdrawal.html');updAvail();renderTx();
+  });
+})();
+</script>
+</body>
+</html>

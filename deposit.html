@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deposit funds — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar"><h1>Deposit</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="dash-grid">
+      <section class="panel">
+        <h3>Deposit to your account</h3>
+        <div class="alert ok">Demo environment — deposits are simulated instantly. No real payment is processed.</div>
+        <div class="trade-form">
+          <div class="field"><label for="depAmount">Amount (USD)</label><input id="depAmount" type="number" min="10" step="1" value="1000"><p class="hint">Minimum deposit $10.</p></div>
+          <div class="field"><label for="depMethod">Method</label><select id="depMethod"><option>Bank wire (1–2 business days)</option><option>Visa / Mastercard (instant)</option><option>Skrill / Neteller (instant)</option><option>USDT TRC-20 (network confirmations)</option></select></div>
+          <button class="btn btn-gold btn-block" id="depBtn" type="button">Submit deposit</button>
+          <p class="hint" id="depNote"></p>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Recent transactions</h3>
+        <table class="watch-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th></tr></thead><tbody id="txBody"></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+(function(){
+  buildChrome('deposit.html'); if(!getSession())return;
+  const txs=JSON.parse(localStorage.getItem('nst_tx')||'[]');
+  function renderTx(){$('#txBody').innerHTML=txs.length?txs.slice().reverse().map(t=>`<tr><td class="small">${new Date(t.ts).toLocaleDateString()}</td><td class="${t.type==='deposit'?'up':'down'}">${t.type}</td><td>${t.type==='deposit'?'+':'-'}$${fmt(Math.abs(t.amt),2)}</td></tr>`).join(''):'<tr><td colspan="3" class="small" style="text-align:center;padding:20px">No transactions yet.</td></tr>';}
+  renderTx();
+  $('#depBtn').addEventListener('click',()=>{
+    const a=parseFloat($('#depAmount').value);
+    if(!(a>=10))return alert('Minimum deposit is $10.');
+    const f=getFund();f.balance+=a;f.equity+=a;saveFund(f);
+    txs.push({ts:Date.now(),type:'deposit',amt:a});localStorage.setItem('nst_tx',JSON.stringify(txs));
+    $('#depNote').textContent='Deposit of $'+fmt(a,2)+' via '+$('#depMethod').value+' confirmed (demo).';$('#depNote').style.color='var(--green)';
+    buildChrome('deposit.html');renderTx();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markets — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5b942"/><stop offset="1" stop-color="#d98e04"/></linearGradient></defs><path d="M16 2 L28 28 L16 22 L4 28 Z" fill="url(#g)"/></svg><span>NorthStar<b>Trade</b></span></a>
+    <nav class="main-nav"><a href="index.html">Home</a><a href="market.html" class="active">Markets</a><a href="activity.html">Economic Calendar</a><a href="support.html">Support</a></nav>
+    <div class="header-actions"><a class="btn btn-gold" href="login.html">Log in</a></div>
+  </div>
+</header>
+<section class="page container">
+  <h1>Markets</h1>
+  <p class="small">Live-style indicative pricing. Log in to trade from the terminal.</p>
+  <div class="table-toolbar">
+    <input id="mktFilter" type="search" placeholder="Filter instruments (e.g. gold, USD)" aria-label="Filter instruments">
+    <select id="mktClass"><option value="">All classes</option><option>Forex</option><option>Metals</option><option>Indices</option><option>Energy</option><option>Crypto</option></select>
+  </div>
+  <div class="mkt-grid" id="mktGrid"></div>
+</section>
+<footer class="site-footer"><div class="container small copyright">© 2026 NorthStarTrade Ltd. Demo pricing for illustration purposes.</div></footer>
+<script src="app.js"></script>
+<script>
+(function(){
+  const CLASSES={EURUSD:'Forex',GBPUSD:'Forex',USDJPY:'Forex',XAUUSD:'Metals',BTCUSD:'Crypto',US30:'Indices',NAS100:'Indices',USOIL:'Energy'};
+  const key=new Date().toISOString().slice(0,10);
+  function render(){
+    const f=$('#mktFilter').value.toLowerCase(),c=$('#mktClass').value;
+    $('#mktGrid').innerHTML=SYMBOLS.filter(m=>(!c||CLASSES[m.s]===c)&&(m.s.toLowerCase().includes(f)||m.n.toLowerCase().includes(f))).map(m=>{
+      const q=quoteOfDay(m.s,key);
+      return `<article class="card mkt-card"><h3>${m.s} <span class="${q.chg>=0?'up':'down'}">${fmt(q.price,m.d)}</span></h3><p class="small">${m.n} · ${CLASSES[m.s]} · spread from ${m.d>=4?'0.6':'1.2'} pips</p><p class="chg ${q.chg>=0?'up':'down'}">${q.chg>=0?'▲ +':'▼ '}${q.chg.toFixed(2)}% today</p></article>`;
+    }).join('')||'<p class="small">No instruments match your filter.</p>';
+  }
+  $('#mktFilter').addEventListener('input',render);
+  $('#mktClass').addEventListener('change',render);
+  render();
+})();
+</script>
+</body>
+</html>

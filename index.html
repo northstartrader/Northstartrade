@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NorthStarTrade — Global Markets Trading Platform</title>
+<meta name="description" content="NorthStarTrade — trade forex, metals, indices and crypto with institutional-grade execution.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="index.html" class="brand" aria-label="NorthStarTrade home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f5b942"/><stop offset="1" stop-color="#d98e04"/>
+        </linearGradient></defs>
+        <path d="M16 2 L28 28 L16 22 L4 28 Z" fill="url(#g)"/>
+      </svg>
+      <span>NorthStar<b>Trade</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="market.html">Markets</a>
+      <a href="activity.html">Economic Calendar</a>
+      <a href="support.html">Support</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-ghost" href="login.html">Log in</a>
+      <a class="btn btn-gold" href="login.html?mode=register">Open Live Account</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Regulated · Segregated funds · Since 2019</span>
+      <h1>Precision execution for<br><em>serious traders</em></h1>
+      <p>Trade 250+ instruments across forex, metals, indices, energies and crypto on a platform engineered for speed — spreads from 0.0 pips and sub-40ms execution.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold btn-lg" href="login.html?mode=register">Create account</a>
+        <a class="btn btn-outline btn-lg" href="dashboard.html">Try demo</a>
+      </div>
+      <ul class="hero-stats">
+        <li><strong>250+</strong><span>Instruments</span></li>
+        <li><strong>0.0</strong><span>Pip spreads from</span></li>
+        <li><strong>&lt;40ms</strong><span>Execution</span></li>
+        <li><strong>24/5</strong><span>Support</span></li>
+      </ul>
+    </div>
+    <div class="hero-terminal card" aria-label="Live market preview">
+      <div class="terminal-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span> NorthStar Terminal — Market Watch</div>
+      <table class="watch-table" id="heroWatch"><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="container strip-grid">
+    <div><strong>🔒 Security first.</strong> Two-factor authentication, device binding and encrypted sessions on every login.</div>
+    <div><strong>⚡ Raw ECN pricing.</strong> Aggregated liquidity from 22 tier-1 banks.</div>
+    <div><strong>📊 Pro toolkit.</strong> 80+ indicators, one-click trading, algorithmic orders.</div>
+  </div>
+</section>
+
+<section class="container features">
+  <h2>Built like a terminal. Priced like a broker should be.</h2>
+  <div class="feature-grid">
+    <article class="card"><h3>Account types</h3><p>Standard, Raw ECN and Institutional accounts with leverage up to 1:500 and negative balance protection.</p></article>
+    <article class="card"><h3>Deposits & withdrawals</h3><p>Bank wire, cards and major wallets. Withdrawals processed within one business day.</p></article>
+    <article class="card"><h3>Portfolio & history</h3><p>Full position, order and transaction history with downloadable statements.</p></article>
+    <article class="card"><h3>Market data</h3><p>Live quotes, economic calendar and depth-of-market on every instrument.</p></article>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="brand"><span>NorthStar<b>Trade</b></span></div>
+      <p class="small">Risk warning: trading leveraged products carries a high level of risk and may not be suitable for all investors. Past performance is not indicative of future results.</p>
+    </div>
+    <div><h4>Platform</h4><a href="market.html">Markets</a><a href="dashboard.html">Terminal</a><a href="portfolio.html">Portfolio</a></div>
+    <div><h4>Company</h4><a href="support.html">Support</a><a href="activity.html">Economic calendar</a><a href="settings.html">Account</a></div>
+  </div>
+  <div class="container small copyright">© 2026 NorthStarTrade Ltd. All rights reserved. Demo platform for illustration purposes.</div>
+</footer>
+<script src="app.js"></script>
+<script>renderHeroWatch();</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economic Calendar & History — NorthStarTrade</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar"><h1>Activity &amp; Economic Calendar</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="dash-grid">
+      <section class="panel">
+        <h3>Trade activity</h3>
+        <table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>P/L</th><th>Status</th></tr></thead><tbody id="actBody"></tbody></table>
+      </section>
+      <section class="panel">
+        <h3>Upcoming economic events</h3>
+        <table class="watch-table"><thead><tr><th>Time</th><th>Event</th><th>Impact</th></tr></thead><tbody id="calBody"></tbody></table>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+(function(){
+  buildChrome('activity.html'); if(!getSession())return;
+  const trades=getTrades();
+  $('#actBody').innerHTML=trades.length?trades.slice().reverse().slice(0,15).map(t=>`<tr><td class="sym">${t.sym}</td><td><span class="tag ${t.side}">${t.side.toUpperCase()}</span></td><td>${t.lots.toFixed(2)}</td><td class="${t.pnl>=0?'up':'down'}">${t.pnl>=0?'+':''}${fmt(t.pnl,2)}</td><td><span class="tag ${t.closed?'':'pending'}">${t.closed?'Closed':'Open'}</span></td></tr>`).join(''):'<tr><td colspan="5" class="small" style="text-align:center;padding:20px">No activity yet.</td></tr>';
+  const d=new Date();
+  const events=[
+    ['08:30','US Initial Jobless Claims','High'],['10:00','US ISM Manufacturing PMI','Medium'],
+    ['13:00','Fed Official Speeches','Medium'],['14:00','US Crude Oil Inventories','Medium'],
+    ['All day','ECB Non-Monetary Policy Meeting','Low']
+  ];
+  $('#calBody').innerHTML=events.map(([t,e,i])=>`<tr><td>${t}</td><td>${e}</td><td class="${i==='High'?'down':i==='Medium'?'':'up'}">${i}</td></tr>`).join('');
+})();
+</script>
+</body>
+</html>
