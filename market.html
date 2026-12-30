@@ -34,7 +34,7 @@
     const f=$('#mktFilter').value.toLowerCase(),c=$('#mktClass').value;
     $('#mktGrid').innerHTML=SYMBOLS.filter(m=>(!c||CLASSES[m.s]===c)&&(m.s.toLowerCase().includes(f)||m.n.toLowerCase().includes(f))).map(m=>{
       const q=quoteOfDay(m.s,key);
-      return `<article class="card mkt-card"><h3>${m.s} <span class="${q.chg>=0?'up':'down'}">${fmt(q.price,m.d)}</span></h3><p class="small">${m.n} · ${CLASSES[m.s]} · spread from ${m.d>=4?'0.6':'1.2'} pips</p><p class="chg ${q.chg>=0?'up':'down'}">${q.chg>=0?'▲ +':'▼ '}${q.chg.toFixed(2)}% today</p></article>`;
+      return `<article class="glass mkt-card"><h3>${m.s} <span class="${q.chg>=0?'up':'down'}">${fmt(q.price,m.d)}</span></h3><p class="small">${m.n} · ${CLASSES[m.s]} · spread from ${m.d>=4?'0.6':'1.2'} pips</p><p class="chg ${q.chg>=0?'up':'down'}">${q.chg>=0?'▲ +':'▼ '}${q.chg.toFixed(2)}% today</p></article>`;
     }).join('')||'<p class="small">No instruments match your filter.</p>';
   }
   $('#mktFilter').addEventListener('input',render);

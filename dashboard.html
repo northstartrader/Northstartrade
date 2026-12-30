@@ -13,6 +13,7 @@
   <main class="main">
     <div class="topbar">
       <h1>Trading Terminal</h1>
+      <span class="tag">Session ends in <span id="sessionCountdown">12h 0m</span></span>
       <div class="acct-pill" id="topbarUser"></div>
     </div>
     <div class="kpi-grid" id="kpis"></div>
@@ -20,7 +21,7 @@
       <div style="display:grid;gap:16px;min-width:0">
         <section class="panel">
           <div class="chart-head">
-            <select id="symSelect" aria-label="Symbol" style="background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px">
+            <select id="symSelect" aria-label="Symbol" style="background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 10px">
               <option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>XAUUSD</option><option>BTCUSD</option><option>US30</option><option>NAS100</option><option>USOIL</option>
             </select>
             <span class="big" id="chartPx">—</span><span class="chg" id="chartChg"></span>
@@ -29,11 +30,15 @@
               <button data-bars="60">1H</button><button class="on" data-bars="120">4H</button><button data-bars="240">1D</button>
             </div>
           </div>
-          <canvas id="chart" height="320" aria-label="Price chart"></canvas>
+          <div class="ind-toggles" style="margin-bottom:8px">
+            <label><input type="checkbox" id="indSMA" checked> SMA(20)</label>
+            <label><input type="checkbox" id="indRSI"> RSI(14)</label>
+          </div>
+          <canvas id="chart" height="330" aria-label="Price chart"></canvas>
         </section>
         <section class="panel">
           <h3>Open positions</h3>
-          <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>Open</th><th>P/L</th><th></th></tr></thead><tbody id="openBody"></tbody></table></div>
+          <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>Open</th><th>TP</th><th>SL</th><th>P/L</th><th></th></tr></thead><tbody id="openBody"></tbody></table></div>
         </section>
         <section class="panel">
           <h3>Order history</h3>
@@ -42,6 +47,14 @@
       </div>
       <div style="display:grid;gap:16px">
         <section class="panel">
+          <h3>One-click trading</h3>
+          <div class="oneclick">
+            <button class="buy" id="ocBuy" type="button">BUY 0.10</button>
+            <button class="sell" id="ocSell" type="button">SELL 0.10</button>
+          </div>
+          <p class="hint" id="ocNote">Fills at market with default 0.10 lots.</p>
+        </section>
+        <section class="panel">
           <h3>New order</h3>
           <div class="trade-form">
             <select id="orderSym" aria-label="Order symbol"></select>
@@ -49,13 +62,25 @@
               <button type="button" class="on" data-side="buy">BUY</button>
               <button type="button" data-side="sell">SELL</button>
             </div>
+            <div class="field" style="margin:0"><label for="orderType">Order type</label>
+              <select id="orderType"><option value="market">Market execution</option><option value="limit">Limit</option><option value="stop">Stop</option></select>
+            </div>
+            <div class="field" id="pendingPxField" style="margin:0;display:none"><label for="orderPendPx">Trigger price</label><input id="orderPendPx" type="number" step="0.0001"></div>
             <div class="row">
               <div class="field" style="margin:0"><label for="orderLots">Volume (lots)</label><input id="orderLots" type="number" min="0.01" max="100" step="0.01" value="0.10"></div>
               <div class="field" style="margin:0"><label>Market price</label><input value="" id="orderPx" disabled></div>
             </div>
-            <button class="btn btn-gold btn-block" id="placeOrder" type="button">Place market order</button>
+            <div class="row">
+              <div class="field" style="margin:0"><label for="orderTP">Take profit</label><input id="orderTP" type="number" step="0.0001" placeholder="optional"></div>
+              <div class="field" style="margin:0"><label for="orderSL">Stop loss</label><input id="orderSL" type="number" step="0.0001" placeholder="optional"></div>
+            </div>
+            <button class="btn btn-gold btn-block" id="placeOrder" type="button">Place order</button>
             <p class="hint" id="orderNote">Market execution · demo fill at last price.</p>
           </div>
+        </section>
+        <section class="panel">
+          <h3>Depth of market</h3>
+          <div class="dom" id="dom"></div>
         </section>
         <section class="panel">
           <h3>Market watch</h3>
@@ -66,6 +91,21 @@
   </main>
 </div>
 <script src="app.js"></script>
-<script>initDashboard();</script>
+<script>
+initDashboard();
+/* one-click trading */
+document.getElementById('ocBuy').addEventListener('click',()=>quickTrade('long'));
+document.getElementById('ocSell').addEventListener('click',()=>quickTrade('short'));
+function quickTrade(side){
+  const sym=document.getElementById('symSelect').value,meta=SYMBOLS.find(x=>x.s===sym);
+  const q=quoteOfDay(sym,new Date().toISOString().slice(0,10));
+  const trades=getTrades();
+  trades.push({id:'T'+Date.now(),sym,side,lots:0.10,open:q.price,pnl:+((Math.random()-0.45)*meta.d*120).toFixed(2),closed:false});
+  saveTrades(trades);
+  document.getElementById('ocNote').textContent=side.toUpperCase()+' 0.10 '+sym+' @ '+fmt(q.price,meta.d)+' filled (demo).';
+  document.getElementById('ocNote').style.color='var(--green)';
+  initDashboard();
+}
+</script>
 </body>
 </html>

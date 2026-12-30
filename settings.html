@@ -11,21 +11,32 @@
 <div class="app">
   <nav class="sidebar" id="sidebar"></nav>
   <main class="main">
-    <div class="topbar"><h1>Settings</h1><div class="acct-pill" id="topbarUser"></div></div>
+    <div class="topbar"><h1>Settings</h1><span class="tag">Session ends in <span id="sessionCountdown">—</span></span><div class="acct-pill" id="topbarUser"></div></div>
     <div class="dash-grid">
-      <section class="panel">
-        <h3>Profile & security</h3>
-        <div class="trade-form">
-          <div class="field"><label>Account ID</label><input id="setUser" disabled></div>
-          <div class="field"><label for="setEmail">Email</label><input id="setEmail" placeholder="you@example.com"></div>
-          <div class="field"><label for="setLeverage">Leverage</label><select id="setLeverage"><option>1:50</option><option>1:100</option><option selected>1:200</option><option>1:500</option></select></div>
-          <button class="btn btn-gold" id="saveBtn" type="button">Save changes</button>
-          <p class="hint" id="saveNote"></p>
-        </div>
-      </section>
+      <div style="display:grid;gap:16px">
+        <section class="panel">
+          <h3>Profile &amp; security</h3>
+          <div class="trade-form">
+            <div class="field"><label>Account ID</label><input id="setUser" disabled></div>
+            <div class="field"><label for="setEmail">Email</label><input id="setEmail" placeholder="you@example.com"></div>
+            <div class="field"><label for="setLeverage">Leverage</label><select id="setLeverage"><option>1:50</option><option>1:100</option><option selected>1:200</option><option>1:500</option></select></div>
+            <button class="btn btn-gold" id="saveBtn" type="button">Save changes</button>
+            <p class="hint" id="saveNote"></p>
+          </div>
+        </section>
+        <section class="panel">
+          <h3>Recent login activity</h3>
+          <div style="overflow-x:auto"><table class="watch-table"><thead><tr><th>When</th><th>Account</th><th>Result</th><th>Device fingerprint</th></tr></thead><tbody id="logBody"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <h3>Trusted devices</h3>
+          <div id="trustList" class="small">Loading…</div>
+          <button class="btn danger" id="untrustBtn" type="button" style="margin-top:12px">Revoke trusted devices</button>
+        </section>
+      </div>
       <section class="panel">
         <h3>Security posture</h3>
-        <p class="small">Two-factor authentication: <b style="color:var(--green)">enabled (mandatory)</b><br>Device binding: <b style="color:var(--green)">active</b><br>Session timeout: <b>12 hours</b><br>Lockout policy: <b>5 attempts → 5 min lock</b></p>
+        <p class="small">Two-factor authentication: <b style="color:var(--green)">enabled (mandatory)</b><br>Device binding: <b style="color:var(--green)">active</b><br>Session timeout: <b>12 hours</b><br>Lockout policy: <b>5 attempts → 5 min lock</b><br>Login notifications: <b style="color:var(--green)">on</b></p>
         <button class="btn btn-ghost" id="resetBtn" type="button" style="margin-top:14px">Reset demo data</button>
       </section>
     </div>
@@ -37,8 +48,15 @@
   buildChrome('settings.html'); if(!getSession())return;
   $('#setUser').value=getSession().user.toUpperCase();
   $('#saveBtn').addEventListener('click',()=>{$('#saveNote').textContent='Profile saved (demo only, not persisted across devices).';$('#saveNote').style.color='var(--green)';});
+  const log=JSON.parse(localStorage.getItem('nst_logins')||'[]');
+  $('#logBody').innerHTML=log.length?log.map(l=>`<tr><td class="small">${new Date(l.ts).toLocaleString()}</td><td>${l.user}</td><td class="${l.ok?'up':'down'}">${l.ok?'Success':'Failed'}</td><td class="small">${l.fp}</td></tr>`).join(''):'<tr><td colspan="4" class="small" style="text-align:center;padding:20px">No logins recorded on this device.</td></tr>';
+  const s=getSession();
+  $('#trustList').innerHTML=s.trust
+    ?`<b style="color:var(--text)">This device</b> — trusted for 30 days<br><span class="small">${s.device}</span>`
+    :'No trusted devices. Every login requires full credentials + 2FA.';
+  $('#untrustBtn').addEventListener('click',()=>{$('#trustList').textContent='All trusted devices revoked (demo).';});
   $('#resetBtn').addEventListener('click',()=>{
-    ['nst_trades','nst_fund','nst_tx','nst_users','nst_lock'].forEach(k=>localStorage.removeItem(k));
+    ['nst_trades','nst_fund','nst_tx','nst_users','nst_lock','nst_logins'].forEach(k=>localStorage.removeItem(k));
     location.reload();
   });
 })();
